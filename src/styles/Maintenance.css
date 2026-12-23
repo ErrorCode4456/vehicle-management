@@ -292,6 +292,8 @@ th:nth-child(5) {
 td {
   padding: 0.9rem 0.75rem;
   border-bottom: 1px solid #e9ecef;
+  color: #1F2937;
+  font-size: 0.95rem;
 }
 
 tbody tr {
@@ -320,7 +322,7 @@ tbody tr:last-child td {
 }
 
 .description {
-  color: #6B7280;
+  color: #1F2937;
   max-width: 300px;
   word-wrap: break-word;
 }
@@ -328,21 +330,23 @@ tbody tr:last-child td {
 .status {
   font-weight: 600;
   min-width: 150px;
+  text-align: center;
+  color: #1F2937;
 }
 
 .cost {
-  text-align: left;
+  text-align: center;
   color: #1F2937;
   font-weight: 600;
 }
 
 .mileage {
   text-align: left;
-  color: #6B7280;
+  color: #1F2937;
 }
 
 .date {
-  color: #9CA3AF;
+  color: #1F2937;
   min-width: 120px;
 }
 

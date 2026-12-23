@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react'
-import jsPDF from 'jspdf'
 import * as XLSX from 'xlsx'
 import '../styles/Reports.css'
+
+// @ts-ignore
+import html2pdf from 'html2pdf.js'
 
 interface SubmittedReport {
   maintenance_id: string
@@ -121,62 +123,50 @@ export const Reports: React.FC = () => {
 
     const selectedData = Array.from(selectedReports).map(idx => submittedReports[idx])
 
-    const pdf = new jsPDF('p', 'mm', 'a4')
-    const pageHeight = pdf.internal.pageSize.getHeight()
-    const pageWidth = pdf.internal.pageSize.getWidth()
-    let yPosition = 10
+    const element = document.createElement('div')
+    element.innerHTML = `
+      <div style="padding: 20px; font-family: Arial, sans-serif;">
+        <h1 style="text-align: center; margin-bottom: 10px;">รายงานการซ่อมรถ</h1>
+        <div style="text-align: right; margin-bottom: 20px; font-size: 12px;">
+          วันที่สร้าง: ${new Date().toLocaleDateString('th-TH')}
+        </div>
+        
+        <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+          <thead>
+            <tr>
+              <th style="background: #3B82F6; color: white; padding: 10px; text-align: left; border: 1px solid #3B82F6;">ชื่อรถ</th>
+              <th style="background: #3B82F6; color: white; padding: 10px; text-align: left; border: 1px solid #3B82F6;">ทะเบียน</th>
+              <th style="background: #3B82F6; color: white; padding: 10px; text-align: left; border: 1px solid #3B82F6;">หน่วยงาน</th>
+              <th style="background: #3B82F6; color: white; padding: 10px; text-align: left; border: 1px solid #3B82F6;">วันเข้า</th>
+              <th style="background: #3B82F6; color: white; padding: 10px; text-align: left; border: 1px solid #3B82F6;">วันออก</th>
+              <th style="background: #3B82F6; color: white; padding: 10px; text-align: left; border: 1px solid #3B82F6;">ค่าใช้จ่าย</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${selectedData.map(report => `
+              <tr>
+                <td style="padding: 10px; border: 1px solid #ddd;">${report.brand} ${report.model}</td>
+                <td style="padding: 10px; border: 1px solid #ddd;">${report.plate_no}</td>
+                <td style="padding: 10px; border: 1px solid #ddd;">${report.organization_name || '-'}</td>
+                <td style="padding: 10px; border: 1px solid #ddd;">${report.date_in ? new Date(report.date_in).toLocaleDateString('th-TH') : '-'}</td>
+                <td style="padding: 10px; border: 1px solid #ddd;">${report.date_out ? new Date(report.date_out).toLocaleDateString('th-TH') : '-'}</td>
+                <td style="padding: 10px; border: 1px solid #ddd;">${report.cost.toLocaleString('th-TH')} บาท</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `
 
-    // Title
-    pdf.setFontSize(16)
-    pdf.text('รายงานการซ่อมรถ', pageWidth / 2, yPosition, { align: 'center' })
-    yPosition += 10
+    const opt = {
+      margin: 10,
+      filename: `รายงานการซ่อม_${new Date().toLocaleDateString('th-TH')}.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2 },
+      jsPDF: { orientation: 'landscape', unit: 'mm', format: 'a4' },
+    }
 
-    // Date
-    pdf.setFontSize(10)
-    pdf.text(`วันที่สร้าง: ${new Date().toLocaleDateString('th-TH')}`, 10, yPosition)
-    yPosition += 8
-
-    // Table data
-    pdf.setFontSize(9)
-    const headers = ['ชื่อรถ', 'ทะเบียน', 'หน่วยงาน', 'วันเข้า', 'วันออก', 'ค่าใช้จ่าย']
-    const rows = selectedData.map(report => [
-      `${report.brand} ${report.model}`,
-      report.plate_no,
-      report.organization_name || '-',
-      report.date_in ? new Date(report.date_in).toLocaleDateString('th-TH') : '-',
-      report.date_out ? new Date(report.date_out).toLocaleDateString('th-TH') : '-',
-      `${report.cost.toLocaleString('th-TH')} บาท`,
-    ])
-
-    // Simple table
-    const colWidth = (pageWidth - 20) / headers.length
-    let xPosition = 10
-
-    // Headers
-    pdf.setFillColor(59, 130, 246)
-    pdf.setTextColor(255, 255, 255)
-    headers.forEach((header, idx) => {
-      pdf.rect(xPosition + idx * colWidth, yPosition, colWidth, 7, 'F')
-      pdf.text(header, xPosition + idx * colWidth + colWidth / 2, yPosition + 5, { align: 'center' })
-    })
-
-    yPosition += 10
-    pdf.setTextColor(0, 0, 0)
-
-    // Rows
-    rows.forEach((row) => {
-      if (yPosition > pageHeight - 15) {
-        pdf.addPage()
-        yPosition = 10
-      }
-
-      row.forEach((cell, colIdx) => {
-        pdf.text(String(cell), xPosition + colIdx * colWidth + 1, yPosition, { maxWidth: colWidth - 2 })
-      })
-      yPosition += 8
-    })
-
-    pdf.save(`รายงานการซ่อม_${new Date().toLocaleDateString('th-TH')}.pdf`)
+    html2pdf().set(opt).from(element).save()
   }
 
   if (loading) {
@@ -234,6 +224,15 @@ export const Reports: React.FC = () => {
         ) : (
           <div className="reports-table">
             <table>
+              <colgroup>
+                <col className="col-checkbox" />
+                <col className="col-vehicle" />
+                <col className="col-plate" />
+                <col className="col-org" />
+                <col className="col-date-in" />
+                <col className="col-date-out" />
+                <col className="col-actions" />
+              </colgroup>
               <thead>
                 <tr>
                   <th className="checkbox-col">

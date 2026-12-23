@@ -43,6 +43,9 @@ export interface CompanyVehicle {
   purchase_date?: string
   purchase_cost?: number
   insurance_expiry?: string
+  tax_expiry?: string
+  insurance_expiry_liability?: string
+  insurance_expiry_prb?: string
   notes?: string
   created_at: string
 }

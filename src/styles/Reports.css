@@ -131,6 +131,34 @@
   font-size: 0.95rem;
 }
 
+.col-checkbox {
+  width: 5%;
+}
+
+.col-vehicle {
+  width: 20%;
+}
+
+.col-plate {
+  width: 12%;
+}
+
+.col-org {
+  width: 18%;
+}
+
+.col-date-in {
+  width: 12%;
+}
+
+.col-date-out {
+  width: 12%;
+}
+
+.col-actions {
+  width: 21%;
+}
+
 .reports-table thead {
   background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
   color: white;
@@ -191,24 +219,28 @@
   border-bottom: none;
 }
 
+.reports-table td {
+  padding: 0.9rem 0.75rem;
+  border-bottom: 1px solid #e9ecef;
+  color: #1F2937;
+  font-size: 0.95rem;
+}
+
 .reports-table .vehicle-name {
   font-weight: 700;
-  color: #1F2937;
 }
 
 .reports-table .plate-no {
-  color: #3B82F6;
   font-weight: 600;
+  text-align: left;
 }
 
 .reports-table .organization {
-  color: #6B7280;
+  text-align: center;
 }
 
 .reports-table .date-in,
 .reports-table .date-out {
-  color: #6B7280;
-  font-size: 0.9rem;
 }
 
 .reports-table .actions {

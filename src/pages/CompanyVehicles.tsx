@@ -27,6 +27,9 @@ export const CompanyVehicles: React.FC = () => {
     purchase_date: '',
     purchase_cost: 0,
     insurance_expiry: '',
+    tax_expiry: '',
+    insurance_expiry_liability: '',
+    insurance_expiry_prb: '',
     notes: '',
   })
 
@@ -80,6 +83,9 @@ export const CompanyVehicles: React.FC = () => {
         purchase_date: '',
         purchase_cost: 0,
         insurance_expiry: '',
+        tax_expiry: '',
+        insurance_expiry_liability: '',
+        insurance_expiry_prb: '',
         notes: '',
       })
       setShowForm(false)
@@ -105,6 +111,9 @@ export const CompanyVehicles: React.FC = () => {
       purchase_date: vehicle.purchase_date || '',
       purchase_cost: vehicle.purchase_cost || 0,
       insurance_expiry: vehicle.insurance_expiry || '',
+      tax_expiry: (vehicle as any).tax_expiry || '',
+      insurance_expiry_liability: (vehicle as any).insurance_expiry_liability || '',
+      insurance_expiry_prb: (vehicle as any).insurance_expiry_prb || '',
       notes: vehicle.notes || '',
     })
     setShowForm(true)
@@ -139,6 +148,9 @@ export const CompanyVehicles: React.FC = () => {
       purchase_date: '',
       purchase_cost: 0,
       insurance_expiry: '',
+      tax_expiry: '',
+      insurance_expiry_liability: '',
+      insurance_expiry_prb: '',
       notes: '',
     })
     setFormError(null)
@@ -318,7 +330,42 @@ export const CompanyVehicles: React.FC = () => {
 
             <div className="form-row">
               <div className="form-group">
-                <label>หมดอายุประกัน</label>
+                <label>หมดอายุภาษี</label>
+                <input
+                  type="date"
+                  name="tax_expiry"
+                  value={formData.tax_expiry}
+                  onChange={handleInputChange}
+                  disabled={formLoading}
+                />
+              </div>
+
+              <div className="form-group">
+                <label>หมดอายุประกันภัย</label>
+                <input
+                  type="date"
+                  name="insurance_expiry_liability"
+                  value={formData.insurance_expiry_liability}
+                  onChange={handleInputChange}
+                  disabled={formLoading}
+                />
+              </div>
+
+              <div className="form-group">
+                <label>หมดอายุประกันพรบ</label>
+                <input
+                  type="date"
+                  name="insurance_expiry_prb"
+                  value={formData.insurance_expiry_prb}
+                  onChange={handleInputChange}
+                  disabled={formLoading}
+                />
+              </div>
+            </div>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label>หมดอายุประกัน (เก่า)</label>
                 <input
                   type="date"
                   name="insurance_expiry"
@@ -414,9 +461,30 @@ export const CompanyVehicles: React.FC = () => {
                       </div>
                     )}
 
+                    {vehicle.tax_expiry && (
+                      <div className="info-row">
+                        <span className="label">หมดอายุภาษี:</span>
+                        <span className="value">{new Date(vehicle.tax_expiry).toLocaleDateString('th-TH')}</span>
+                      </div>
+                    )}
+
+                    {vehicle.insurance_expiry_liability && (
+                      <div className="info-row">
+                        <span className="label">หมดอายุประกันภัย:</span>
+                        <span className="value">{new Date(vehicle.insurance_expiry_liability).toLocaleDateString('th-TH')}</span>
+                      </div>
+                    )}
+
+                    {vehicle.insurance_expiry_prb && (
+                      <div className="info-row">
+                        <span className="label">หมดอายุประกันพรบ:</span>
+                        <span className="value">{new Date(vehicle.insurance_expiry_prb).toLocaleDateString('th-TH')}</span>
+                      </div>
+                    )}
+
                     {vehicle.insurance_expiry && (
                       <div className="info-row">
-                        <span className="label">ประกัน:</span>
+                        <span className="label">ประกัน (เก่า):</span>
                         <span className="value">{new Date(vehicle.insurance_expiry).toLocaleDateString('th-TH')}</span>
                       </div>
                     )}
