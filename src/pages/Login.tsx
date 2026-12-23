@@ -35,8 +35,7 @@ export const Login: React.FC = () => {
     <div className="auth-container">
       <div className="auth-card">
         <div className="auth-header">
-          <h1>ระบบบริหารยานพาหนะ</h1>
-          <p>Vehicle Management System</p>
+          <h1>เข้าสู่ระบบ</h1>
         </div>
 
         {error && <div className="auth-error">{error}</div>}
