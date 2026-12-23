@@ -1,0 +1,29 @@
+{
+  "name": "vehicle-management",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Vehicle Management System with Supabase",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "lint": "oxlint"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.47.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0",
+    "recharts": "^3.11.3",
+    "jspdf": "^2.5.1",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.9",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "typescript": "^5.7.2",
+    "vite": "^6.1.0",
+    "vite-plugin-inspect": "^0.8.5"
+  }
+}

@@ -1,0 +1,4 @@
+/* Import all styles */
+@import url('./Navigation.css');
+@import url('./Vehicles.css');
+@import url('./Maintenance.css');

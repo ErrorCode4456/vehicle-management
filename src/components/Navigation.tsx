@@ -1,0 +1,106 @@
+import React from 'react'
+import { Outlet } from 'react-router-dom'
+import { useAuth } from '../contexts/AuthContext'
+import { useNavigate } from 'react-router-dom'
+import '../styles/Navigation.css'
+
+export const Navigation: React.FC = () => {
+  const { user, isAdmin, isTechnician, signOut } = useAuth()
+  const navigate = useNavigate()
+  const [menuOpen, setMenuOpen] = React.useState(false)
+
+  const handleLogout = async () => {
+    try {
+      await signOut()
+      navigate('/login')
+    } catch (err) {
+      console.error('Logout error:', err)
+    }
+  }
+
+  const toggleMenu = () => {
+    setMenuOpen(!menuOpen)
+  }
+
+  const closeMenu = () => {
+    setMenuOpen(false)
+  }
+
+  return (
+    <>
+      <nav className="navbar">
+        <div className="nav-container">
+          <div className="nav-logo">
+            <span className="logo-icon">▸</span>
+            <span className="logo-text">ระบบบริหารยานพาหนะ</span>
+          </div>
+
+          <button className="nav-toggle" onClick={toggleMenu}>
+            <span className="hamburger"></span>
+          </button>
+
+          <ul className={`nav-menu ${menuOpen ? 'active' : ''}`}>
+            <li className="nav-item">
+              <a href="/dashboard" className="nav-link" onClick={closeMenu}>
+                แดชบอร์ด
+              </a>
+            </li>
+
+            <li className="nav-item">
+              <a href="/vehicles" className="nav-link" onClick={closeMenu}>
+                รถลูกค้า
+              </a>
+            </li>
+
+            <li className="nav-item">
+              <a href="/maintenance" className="nav-link" onClick={closeMenu}>
+                ประวัติซ่อม
+              </a>
+            </li>
+
+            {isAdmin && (
+              <>
+                <li className="nav-item nav-divider"></li>
+                <li className="nav-item">
+                  <span className="nav-title">ผู้ดูแลระบบ</span>
+                </li>
+                <li className="nav-item">
+                  <a href="/admin/company-vehicles" className="nav-link" onClick={closeMenu}>
+                    รถของบริษัท
+                  </a>
+                </li>
+                <li className="nav-item">
+                  <a href="/admin/reports" className="nav-link" onClick={closeMenu}>
+                    รายงาน
+                  </a>
+                </li>
+                <li className="nav-item">
+                  <a href="/admin/users" className="nav-link" onClick={closeMenu}>
+                    จัดการผู้ใช้
+                  </a>
+                </li>
+              </>
+            )}
+
+            <li className="nav-item nav-divider"></li>
+
+            <li className="nav-item user-info">
+              <div className="user-role">
+                {isAdmin && 'ผู้ดูแลระบบ'}
+                {isTechnician && 'ช่างซ่อม'}
+              </div>
+              <div className="user-email">{user?.email}</div>
+            </li>
+
+            <li className="nav-item">
+              <button onClick={handleLogout} className="btn-logout">
+                ออกจากระบบ
+              </button>
+            </li>
+          </ul>
+        </div>
+      </nav>
+      <Outlet />
+    </>
+  )
+}
