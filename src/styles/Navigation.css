@@ -213,6 +213,10 @@
 
 /* Mobile Responsive */
 @media (max-width: 768px) {
+  .nav-container {
+    padding: 0 max(1rem, env(safe-area-inset-left)) 0 max(1rem, env(safe-area-inset-right));
+  }
+
   .nav-toggle {
     display: block;
   }
@@ -248,6 +252,7 @@
     padding: 0.85rem 1.5rem;
     border-radius: 0;
     width: 100%;
+    font-size: 0.95rem;
   }
 
   .nav-link::after {
@@ -265,6 +270,7 @@
     display: block;
     padding: 0.85rem 1.5rem;
     width: 100%;
+    font-size: 0.8rem;
   }
 
   .user-info {
@@ -277,10 +283,17 @@
 
   .user-role {
     display: block;
+    font-size: 0.8rem;
+  }
+
+  .user-email {
+    font-size: 0.75rem;
   }
 
   .btn-logout {
     width: calc(100% - 3rem);
     margin: 1rem 1.5rem 0;
+    padding: 0.6rem 1rem;
+    font-size: 0.85rem;
   }
 }

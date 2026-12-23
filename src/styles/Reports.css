@@ -471,25 +471,60 @@
   .btn-export {
     width: 100%;
     justify-content: center;
+    padding: 0.65rem 1rem;
+    font-size: 0.85rem;
+  }
+
+  .selection-info {
+    font-size: 0.9rem;
   }
 
   .reports-table {
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .reports-table table {
-    min-width: 700px;
+    min-width: 100%;
+    font-size: 0.8rem;
   }
 
   .reports-table th,
   .reports-table td {
-    padding: 0.75rem 0.5rem;
-    font-size: 0.85rem;
+    padding: 0.6rem 0.4rem;
+  }
+
+  .col-checkbox {
+    width: 8%;
+  }
+
+  .col-vehicle {
+    width: 20%;
+  }
+
+  .col-plate {
+    width: 15%;
+  }
+
+  .col-org {
+    width: 20%;
+  }
+
+  .col-date-in {
+    width: 12%;
+  }
+
+  .col-date-out {
+    width: 12%;
+  }
+
+  .col-actions {
+    width: 13%;
   }
 
   .btn-link.btn-view {
-    padding: 0.4rem 0.75rem;
-    font-size: 0.75rem;
+    padding: 0.4rem 0.5rem;
+    font-size: 0.7rem;
   }
 
   .modal-content {
