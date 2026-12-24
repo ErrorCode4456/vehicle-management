@@ -652,65 +652,120 @@ export const Maintenance: React.FC = () => {
         )}
 
         {!loading && filteredLogs.length > 0 && (
-          <div className="maintenance-table">
-            <table>
-              <colgroup>
-                <col style={{ width: '15%' }} />
-                <col style={{ width: '12%' }} />
-                <col style={{ width: '8%' }} />
-                <col style={{ width: '11%' }} />
-                <col style={{ width: '10%' }} />
-                <col style={{ width: '9%' }} />
-                {isTechnician && <col style={{ width: '15%' }} />}
-              </colgroup>
-              <thead>
-                <tr>
-                  <th>รถ</th>
-                  <th>รายละเอียด</th>
-                  <th>สถานะ</th>
-                  <th>ค่าใช้จ่าย</th>
-                  <th>ระยะทาง</th>
-                  <th>วันที่</th>
-                  {isTechnician && <th>การดำเนินการ</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {filteredLogs.map((log) => (
-                  <tr key={log.id}>
-                    <td className="vehicle-name">{getVehicleName(log.vehicle_id, log)}</td>
-                    <td className="description">{log.description}</td>
-                    <td className="status">{getStatusBadge(log.status)}</td>
-                    <td className="cost">{log.cost.toLocaleString('th-TH')} บาท</td>
-                    <td className="mileage">{log.mileage ? log.mileage.toLocaleString('th-TH') : '-'} กม.</td>
-                    <td className="date">{new Date(log.created_at).toLocaleDateString('th-TH')}</td>
-                    {isTechnician && (
-                      <td className="actions">
-                        <button onClick={() => handleViewDetail(log)} className="btn-link">
-                          ดู
-                        </button>
-                        <button 
-                          onClick={() => handleSendReport(log)} 
-                          className="btn-link btn-success"
-                          disabled={log.status !== 'done'}
-                          title={log.status !== 'done' ? 'กดได้เมื่อการซ่อมเสร็จสิ้น' : ''}
-                        >
-                          ส่งรายงาน
-                        </button>
-                        <button onClick={() => handleEdit(log)} className="btn-link">
-                          แก้ไข
-                        </button>
-                        {isAdmin && (
-                          <button onClick={() => handleDelete(log.id)} className="btn-link btn-danger">
-                            ลบ
-                          </button>
-                        )}
-                      </td>
-                    )}
+          <>
+            {/* Desktop Table View */}
+            <div className="maintenance-table desktop-view">
+              <table>
+                <colgroup>
+                  <col style={{ width: '15%' }} />
+                  <col style={{ width: '12%' }} />
+                  <col style={{ width: '8%' }} />
+                  <col style={{ width: '11%' }} />
+                  <col style={{ width: '10%' }} />
+                  <col style={{ width: '9%' }} />
+                  {isTechnician && <col style={{ width: '15%' }} />}
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>รถ</th>
+                    <th>รายละเอียด</th>
+                    <th>สถานะ</th>
+                    <th>ค่าใช้จ่าย</th>
+                    <th>ระยะทาง</th>
+                    <th>วันที่</th>
+                    {isTechnician && <th>การดำเนินการ</th>}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {filteredLogs.map((log) => (
+                    <tr key={log.id}>
+                      <td className="vehicle-name">{getVehicleName(log.vehicle_id, log)}</td>
+                      <td className="description">{log.description}</td>
+                      <td className="status">{getStatusBadge(log.status)}</td>
+                      <td className="cost">{log.cost.toLocaleString('th-TH')} บาท</td>
+                      <td className="mileage">{log.mileage ? log.mileage.toLocaleString('th-TH') : '-'} กม.</td>
+                      <td className="date">{new Date(log.created_at).toLocaleDateString('th-TH')}</td>
+                      {isTechnician && (
+                        <td className="actions">
+                          <button onClick={() => handleViewDetail(log)} className="btn-link">
+                            ดู
+                          </button>
+                          <button 
+                            onClick={() => handleSendReport(log)} 
+                            className="btn-link btn-success"
+                            disabled={log.status !== 'done'}
+                            title={log.status !== 'done' ? 'กดได้เมื่อการซ่อมเสร็จสิ้น' : ''}
+                          >
+                            ส่งรายงาน
+                          </button>
+                          <button onClick={() => handleEdit(log)} className="btn-link">
+                            แก้ไข
+                          </button>
+                          {isAdmin && (
+                            <button onClick={() => handleDelete(log.id)} className="btn-link btn-danger">
+                              ลบ
+                            </button>
+                          )}
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile Card View */}
+            <div className="maintenance-cards mobile-view">
+              {filteredLogs.map((log) => (
+                <div key={log.id} className="maintenance-card">
+                  <div className="card-header">
+                    <h3>{getVehicleName(log.vehicle_id, log)}</h3>
+                    {getStatusBadge(log.status)}
+                  </div>
+                  <div className="card-body">
+                    <div className="info-row">
+                      <span className="label">รายละเอียด:</span>
+                      <span className="value">{log.description}</span>
+                    </div>
+                    <div className="info-row">
+                      <span className="label">ค่าใช้จ่าย:</span>
+                      <span className="value">{log.cost.toLocaleString('th-TH')} บาท</span>
+                    </div>
+                    <div className="info-row">
+                      <span className="label">ระยะทาง:</span>
+                      <span className="value">{log.mileage ? log.mileage.toLocaleString('th-TH') : '-'} กม.</span>
+                    </div>
+                    <div className="info-row">
+                      <span className="label">วันที่:</span>
+                      <span className="value">{new Date(log.created_at).toLocaleDateString('th-TH')}</span>
+                    </div>
+                  </div>
+                  {isTechnician && (
+                    <div className="card-footer">
+                      <button onClick={() => handleViewDetail(log)} className="btn-link">
+                        ดู
+                      </button>
+                      <button 
+                        onClick={() => handleSendReport(log)} 
+                        className="btn-link btn-success"
+                        disabled={log.status !== 'done'}
+                      >
+                        ส่งรายงาน
+                      </button>
+                      <button onClick={() => handleEdit(log)} className="btn-link">
+                        แก้ไข
+                      </button>
+                      {isAdmin && (
+                        <button onClick={() => handleDelete(log.id)} className="btn-link btn-danger">
+                          ลบ
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </>
         )}
       </div>
 
