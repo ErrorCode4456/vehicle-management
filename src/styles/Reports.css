@@ -125,6 +125,7 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   border: 2px solid #f3f4f6;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .reports-table table {
