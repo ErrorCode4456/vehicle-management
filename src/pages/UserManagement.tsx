@@ -21,7 +21,6 @@ export const UserManagement: React.FC = () => {
   const [formError, setFormError] = useState<string | null>(null)
   const [formLoading, setFormLoading] = useState(false)
   const [filterRole, setFilterRole] = useState('')
-  const [activeTab, setActiveTab] = useState<'system' | 'personal'>('system')
 
   const [formData, setFormData] = useState({
     username: '',
@@ -311,23 +310,13 @@ export const UserManagement: React.FC = () => {
       {/* Tabs */}
       <div className="tabs-container">
         <div className="tabs">
-          <button 
-            className={`tab-button ${activeTab === 'system' ? 'active' : ''}`}
-            onClick={() => setActiveTab('system')}
-          >
-            รายชื่อในระบบ
-          </button>
-          <button 
-            className={`tab-button ${activeTab === 'personal' ? 'active' : ''}`}
-            onClick={() => setActiveTab('personal')}
-          >
-            รายชื่อรายบุคคล
-          </button>
+          <div className="tab-label">
+            รายชื่อทั้งหมด
+          </div>
         </div>
       </div>
 
       {/* Users List */}
-      {activeTab === 'system' && (
       <div className="users-list">
         {loading ? (
           <div className="loading">กำลังโหลด...</div>
@@ -437,16 +426,6 @@ export const UserManagement: React.FC = () => {
           </>
         )}
       </div>
-      )}
-
-      {/* Personal List Tab */}
-      {activeTab === 'personal' && (
-      <div className="users-list">
-        <div className="empty-state">
-          <p>ยังไม่มีรายชื่อรายบุคคล</p>
-        </div>
-      </div>
-      )}
     </div>
   )
 }

@@ -246,6 +246,13 @@
   background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
 }
 
+.tab-label {
+  padding: 1rem 1.5rem;
+  color: #3B82F6;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
 /* Users List */
 .users-list {
   min-height: 200px;
