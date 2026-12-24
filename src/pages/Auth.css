@@ -68,6 +68,8 @@
   font-size: 1rem;
   transition: all 0.2s;
   font-family: inherit;
+  color: #2d3748;
+  background-color: white;
 }
 
 .form-group input:focus {
