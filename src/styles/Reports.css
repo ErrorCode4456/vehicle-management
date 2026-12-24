@@ -450,6 +450,119 @@
   }
 }
 
+/* Show/Hide Views */
+.desktop-view {
+  display: block;
+}
+
+.mobile-view {
+  display: none;
+}
+
+/* Mobile Card Styles */
+.reports-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  animation: fadeInUp 0.5s ease-out;
+}
+
+.report-card {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border: 2px solid #f3f4f6;
+  display: flex;
+  flex-direction: column;
+}
+
+.report-card .card-header {
+  background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+  color: white;
+  padding: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.report-card .card-header h3 {
+  margin: 0 0 0.3rem 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.report-card .card-header .plate-no {
+  margin: 0;
+  font-size: 0.9rem;
+  opacity: 0.9;
+}
+
+.report-card .card-checkbox {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  flex-shrink: 0;
+  accent-color: white;
+}
+
+.report-card .card-body {
+  padding: 1.5rem;
+  flex: 1;
+}
+
+.report-card .info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  gap: 1rem;
+}
+
+.report-card .info-row:last-child {
+  margin-bottom: 0;
+}
+
+.report-card .info-row .label {
+  font-weight: 600;
+  color: #6B7280;
+  font-size: 0.95rem;
+  min-width: 100px;
+}
+
+.report-card .info-row .value {
+  color: #1F2937;
+  font-weight: 500;
+  text-align: right;
+  flex: 1;
+}
+
+.report-card .card-footer {
+  display: flex;
+  gap: 0.5rem;
+  padding: 1rem 1.5rem;
+  background: #f9fafb;
+  border-top: 1px solid #f3f4f6;
+}
+
+.report-card .card-footer button {
+  flex: 1;
+  padding: 0.65rem 1rem;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  /* Show card view, hide table */
+  .desktop-view {
+    display: none;
+  }
+
+  .mobile-view {
+    display: grid;
+  }
+}
+
 /* Mobile Responsive */
 @media (max-width: 768px) {
   .reports-container {

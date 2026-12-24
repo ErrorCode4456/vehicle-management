@@ -222,68 +222,117 @@ export const Reports: React.FC = () => {
             <p>ไม่มีรายงานที่ส่มมา</p>
           </div>
         ) : (
-          <div className="reports-table">
-            <table>
-              <colgroup>
-                <col className="col-checkbox" />
-                <col className="col-vehicle" />
-                <col className="col-plate" />
-                <col className="col-org" />
-                <col className="col-date-in" />
-                <col className="col-date-out" />
-                <col className="col-actions" />
-              </colgroup>
-              <thead>
-                <tr>
-                  <th className="checkbox-col">
-                    <input
-                      type="checkbox"
-                      checked={selectedReports.size === submittedReports.length && submittedReports.length > 0}
-                      onChange={handleSelectAll}
-                    />
-                  </th>
-                  <th>ชื่อรถ</th>
-                  <th>ทะเบียนรถ</th>
-                  <th>หน่วยงาน</th>
-                  <th>วันที่เข้า</th>
-                  <th>วันที่ออก</th>
-                  <th>การดำเนินการ</th>
-                </tr>
-              </thead>
-              <tbody>
-                {submittedReports.map((report, index) => (
-                  <tr key={index} className={selectedReports.has(index) ? 'selected' : ''}>
-                    <td className="checkbox-col">
+          <>
+            {/* Desktop Table View */}
+            <div className="reports-table desktop-view">
+              <table>
+                <colgroup>
+                  <col className="col-checkbox" />
+                  <col className="col-vehicle" />
+                  <col className="col-plate" />
+                  <col className="col-org" />
+                  <col className="col-date-in" />
+                  <col className="col-date-out" />
+                  <col className="col-actions" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th className="checkbox-col">
                       <input
                         type="checkbox"
-                        checked={selectedReports.has(index)}
-                        onChange={() => handleSelectReport(index)}
+                        checked={selectedReports.size === submittedReports.length && submittedReports.length > 0}
+                        onChange={handleSelectAll}
                       />
-                    </td>
-                    <td className="vehicle-name">
-                      {report.brand} {report.model}
-                    </td>
-                    <td className="plate-no">{report.plate_no}</td>
-                    <td className="organization">{report.organization_name || '-'}</td>
-                    <td className="date-in">
-                      {report.date_in ? new Date(report.date_in).toLocaleDateString('th-TH') : '-'}
-                    </td>
-                    <td className="date-out">
-                      {report.date_out ? new Date(report.date_out).toLocaleDateString('th-TH') : '-'}
-                    </td>
-                    <td className="actions">
-                      <button
-                        className="btn-link btn-view"
-                        onClick={() => setSelectedReport(report)}
-                      >
-                        ดูรายละเอียด
-                      </button>
-                    </td>
+                    </th>
+                    <th>ชื่อรถ</th>
+                    <th>ทะเบียนรถ</th>
+                    <th>หน่วยงาน</th>
+                    <th>วันที่เข้า</th>
+                    <th>วันที่ออก</th>
+                    <th>การดำเนินการ</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {submittedReports.map((report, index) => (
+                    <tr key={index} className={selectedReports.has(index) ? 'selected' : ''}>
+                      <td className="checkbox-col">
+                        <input
+                          type="checkbox"
+                          checked={selectedReports.has(index)}
+                          onChange={() => handleSelectReport(index)}
+                        />
+                      </td>
+                      <td className="vehicle-name">
+                        {report.brand} {report.model}
+                      </td>
+                      <td className="plate-no">{report.plate_no}</td>
+                      <td className="organization">{report.organization_name || '-'}</td>
+                      <td className="date-in">
+                        {report.date_in ? new Date(report.date_in).toLocaleDateString('th-TH') : '-'}
+                      </td>
+                      <td className="date-out">
+                        {report.date_out ? new Date(report.date_out).toLocaleDateString('th-TH') : '-'}
+                      </td>
+                      <td className="actions">
+                        <button
+                          className="btn-link btn-view"
+                          onClick={() => setSelectedReport(report)}
+                        >
+                          ดูรายละเอียด
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile Card View */}
+            <div className="reports-cards mobile-view">
+              {submittedReports.map((report, index) => (
+                <div key={index} className="report-card">
+                  <div className="card-header">
+                    <div>
+                      <h3>{report.brand} {report.model}</h3>
+                      <p className="plate-no">ทะเบียน: {report.plate_no}</p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={selectedReports.has(index)}
+                      onChange={() => handleSelectReport(index)}
+                      className="card-checkbox"
+                    />
+                  </div>
+                  <div className="card-body">
+                    <div className="info-row">
+                      <span className="label">หน่วยงาน:</span>
+                      <span className="value">{report.organization_name || '-'}</span>
+                    </div>
+                    <div className="info-row">
+                      <span className="label">วันที่เข้า:</span>
+                      <span className="value">
+                        {report.date_in ? new Date(report.date_in).toLocaleDateString('th-TH') : '-'}
+                      </span>
+                    </div>
+                    <div className="info-row">
+                      <span className="label">วันที่ออก:</span>
+                      <span className="value">
+                        {report.date_out ? new Date(report.date_out).toLocaleDateString('th-TH') : '-'}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="card-footer">
+                    <button
+                      className="btn-link btn-view"
+                      onClick={() => setSelectedReport(report)}
+                    >
+                      ดูรายละเอียด
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
         )}
       </div>
 
