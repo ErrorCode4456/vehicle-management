@@ -302,7 +302,7 @@ th:nth-child(5) {
 }
 
 td {
-  padding: 1rem 0.75rem;
+  padding: 1.2rem 0.75rem;
   border-bottom: 1px solid #e9ecef;
   color: #1F2937;
   font-size: 0.95rem;
@@ -310,7 +310,7 @@ td {
 
 tbody tr {
   animation: fadeInUp 0.5s ease-out forwards;
-  line-height: 1.6;
+  line-height: 1.8;
 }
 
 tbody tr:nth-child(1) { animation-delay: 0.1s; }
