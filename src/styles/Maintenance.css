@@ -117,6 +117,12 @@
   resize: vertical;
   transition: all 0.3s;
   background: white;
+  color: #1F2937;
+}
+
+.form-group select option {
+  color: #1F2937;
+  background-color: white;
 }
 
 .form-group input:focus,
