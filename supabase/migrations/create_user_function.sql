@@ -51,7 +51,7 @@ begin
 
   -- Create profile record
   insert into profiles (id, full_name, role, phone, created_at)
-  values (v_user_id, p_full_name, p_role, p_phone, now())
+  values (v_user_id, p_full_name, p_role::user_role, p_phone, now())
   on conflict do nothing;
 
   return json_build_object(
