@@ -446,45 +446,51 @@ tbody tr:last-child td {
 
   table {
     min-width: 100%;
-    font-size: 0.8rem;
+    font-size: 0.75rem;
   }
 
   th,
   td {
-    padding: 0.6rem 0.4rem;
+    padding: 0.5rem 0.3rem;
   }
 
   .col-username {
-    width: 20%;
+    width: 15%;
+    min-width: 70px;
   }
 
   .col-fullname {
-    width: 25%;
+    width: 20%;
+    min-width: 90px;
   }
 
   .col-role {
-    width: 15%;
+    width: 12%;
+    min-width: 60px;
   }
 
   .col-phone {
-    width: 15%;
+    width: 12%;
+    min-width: 60px;
   }
 
   .col-date {
-    width: 10%;
+    width: 12%;
+    min-width: 70px;
   }
 
   .col-actions {
-    width: 15%;
+    width: 29%;
+    min-width: 100px;
   }
 
   .btn-link {
-    padding: 0.3rem 0.3rem;
-    font-size: 0.65rem;
+    padding: 0.25rem 0.2rem;
+    font-size: 0.6rem;
   }
 
   .actions {
-    gap: 0.2rem;
+    gap: 0.15rem;
   }
 
   .form-actions {
