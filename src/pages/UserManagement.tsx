@@ -119,32 +119,19 @@ export const UserManagement: React.FC = () => {
         // ใช้ username เป็น email สำหรับ auth
         const tempEmail = `${formData.username}@local.app`
 
-        const { data: authData, error: signUpError } = await supabase
-          .auth.admin.createUser({
-            email: tempEmail,
-            password: formData.password,
-            user_metadata: { 
-              full_name: formData.full_name,
-              username: formData.username,
-            },
-            email_confirm: true,
+        // Use RPC function that runs with elevated permissions
+        const { data, error: rpcError } = await supabase
+          .rpc('create_user_with_profile', {
+            p_email: tempEmail,
+            p_password: formData.password,
+            p_full_name: formData.full_name,
+            p_username: formData.username,
+            p_role: formData.role,
+            p_phone: formData.phone,
           })
 
-        if (signUpError) throw signUpError
-
-        if (!authData.user) throw new Error('ไม่สามารถสร้างผู้ใช้')
-
-        // Create profile
-        const { error: profileError } = await supabase
-          .from('profiles')
-          .insert({
-            id: authData.user.id,
-            full_name: formData.full_name,
-            role: formData.role,
-            phone: formData.phone,
-          })
-
-        if (profileError) throw profileError
+        if (rpcError) throw new Error(rpcError.message)
+        if (!data?.success) throw new Error(data?.message || 'ไม่สามารถสร้างผู้ใช้')
       }
 
       await loadUsers()
@@ -175,19 +162,14 @@ export const UserManagement: React.FC = () => {
     try {
       setFormLoading(true)
 
-      // Delete from profiles (auto deletes from auth via CASCADE)
-      const { error: deleteError } = await supabase
-        .from('profiles')
-        .delete()
-        .eq('id', userId)
+      // Use RPC function that runs with elevated permissions
+      const { data, error: rpcError } = await supabase
+        .rpc('delete_user_by_id', {
+          p_user_id: userId,
+        })
 
-      if (deleteError) throw deleteError
-
-      // Also delete from auth.users
-      const { error: authDeleteError } = await supabase
-        .auth.admin.deleteUser(userId)
-
-      if (authDeleteError) throw authDeleteError
+      if (rpcError) throw new Error(rpcError.message)
+      if (!data?.success) throw new Error(data?.message || 'ไม่สามารถลบผู้ใช้')
 
       await loadUsers()
     } catch (err) {
