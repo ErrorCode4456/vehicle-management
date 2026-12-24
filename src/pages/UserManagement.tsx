@@ -316,59 +316,105 @@ export const UserManagement: React.FC = () => {
             <p>ไม่มีผู้ใช้</p>
           </div>
         ) : (
-          <div className="users-table">
-            <table>
-              <colgroup>
-                <col className="col-username" />
-                <col className="col-fullname" />
-                <col className="col-role" />
-                <col className="col-phone" />
-                <col className="col-date" />
-                <col className="col-actions" />
-              </colgroup>
-              <thead>
-                <tr>
-                  <th>ชื่อผู้ใช้</th>
-                  <th>ชื่อเต็ม</th>
-                  <th>ตำแหน่ง</th>
-                  <th>เบอร์โทร</th>
-                  <th>วันที่สร้าง</th>
-                  <th>การดำเนินการ</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredUsers.map((user) => (
-                  <tr key={user.id}>
-                    <td className="email">{user.username}</td>
-                    <td className="full-name">{user.full_name}</td>
-                    <td className="role">
-                      <span className={`badge ${user.role}`}>
-                        {user.role === 'admin' ? 'Admin' : 'Technician'}
-                      </span>
-                    </td>
-                    <td className="phone">{user.phone || '-'}</td>
-                    <td className="date">
-                      {new Date(user.created_at).toLocaleDateString('th-TH')}
-                    </td>
-                    <td className="actions">
-                      <button
-                        className="btn-link btn-edit"
-                        onClick={() => handleEdit(user)}
-                      >
-                        แก้ไข
-                      </button>
-                      <button
-                        className="btn-link btn-delete"
-                        onClick={() => handleDelete(user.id, user.username)}
-                      >
-                        ลบ
-                      </button>
-                    </td>
+          <>
+            {/* Desktop Table View */}
+            <div className="users-table desktop-view">
+              <table>
+                <colgroup>
+                  <col className="col-username" />
+                  <col className="col-fullname" />
+                  <col className="col-role" />
+                  <col className="col-phone" />
+                  <col className="col-date" />
+                  <col className="col-actions" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>ชื่อผู้ใช้</th>
+                    <th>ชื่อเต็ม</th>
+                    <th>ตำแหน่ง</th>
+                    <th>เบอร์โทร</th>
+                    <th>วันที่สร้าง</th>
+                    <th>การดำเนินการ</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {filteredUsers.map((user) => (
+                    <tr key={user.id}>
+                      <td className="email">{user.username}</td>
+                      <td className="full-name">{user.full_name}</td>
+                      <td className="role">
+                        <span className={`badge ${user.role}`}>
+                          {user.role === 'admin' ? 'Admin' : 'Technician'}
+                        </span>
+                      </td>
+                      <td className="phone">{user.phone || '-'}</td>
+                      <td className="date">
+                        {new Date(user.created_at).toLocaleDateString('th-TH')}
+                      </td>
+                      <td className="actions">
+                        <button
+                          className="btn-link btn-edit"
+                          onClick={() => handleEdit(user)}
+                        >
+                          แก้ไข
+                        </button>
+                        <button
+                          className="btn-link btn-delete"
+                          onClick={() => handleDelete(user.id, user.username)}
+                        >
+                          ลบ
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile Card View */}
+            <div className="users-cards mobile-view">
+              {filteredUsers.map((user) => (
+                <div key={user.id} className="user-card">
+                  <div className="card-header">
+                    <div>
+                      <h3>{user.full_name}</h3>
+                      <p className="username">@{user.username}</p>
+                    </div>
+                    <span className={`badge ${user.role}`}>
+                      {user.role === 'admin' ? 'Admin' : 'Technician'}
+                    </span>
+                  </div>
+                  <div className="card-body">
+                    <div className="info-row">
+                      <span className="label">เบอร์โทร:</span>
+                      <span className="value">{user.phone || '-'}</span>
+                    </div>
+                    <div className="info-row">
+                      <span className="label">สร้างเมื่อ:</span>
+                      <span className="value">
+                        {new Date(user.created_at).toLocaleDateString('th-TH')}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="card-footer">
+                    <button
+                      className="btn-link btn-edit"
+                      onClick={() => handleEdit(user)}
+                    >
+                      แก้ไข
+                    </button>
+                    <button
+                      className="btn-link btn-delete"
+                      onClick={() => handleDelete(user.id, user.username)}
+                    >
+                      ลบ
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
         )}
       </div>
     </div>
