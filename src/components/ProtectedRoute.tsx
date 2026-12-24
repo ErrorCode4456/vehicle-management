@@ -36,5 +36,5 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     }
   }
 
-  return <>{children}</>
+  return <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', width: '100%' }}>{children}</div>
 }

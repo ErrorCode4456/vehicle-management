@@ -36,7 +36,7 @@ export const Navigation: React.FC = () => {
           </div>
 
           <button className="nav-toggle" onClick={toggleMenu}>
-            <span className="hamburger"></span>
+            ☰
           </button>
 
           <ul className={`nav-menu ${menuOpen ? 'active' : ''}`}>
@@ -100,7 +100,9 @@ export const Navigation: React.FC = () => {
           </ul>
         </div>
       </nav>
-      <Outlet />
+      <main style={{ marginTop: '70px', paddingTop: '1rem', flex: 1, width: '100%', overflowY: 'auto', overflowX: 'hidden' }}>
+        <Outlet />
+      </main>
     </>
   )
 }

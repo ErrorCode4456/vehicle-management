@@ -2,7 +2,9 @@
   width: 100%;
   min-height: 100vh;
   padding: 2rem;
+  padding-top: 3rem;
   background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  margin-top: 0;
 }
 
 .user-management-header {
@@ -277,13 +279,14 @@ th:nth-child(4) {
 }
 
 td {
-  padding: 0.9rem 0.75rem;
+  padding: 1rem 0.75rem;
   border-bottom: 1px solid #e9ecef;
 }
 
 tbody tr {
   animation: fadeInUp 0.5s ease-out forwards;
   transition: background-color 0.2s;
+  line-height: 1.6;
 }
 
 tbody tr:hover {

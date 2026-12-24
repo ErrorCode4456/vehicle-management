@@ -2,17 +2,10 @@
   width: 100%;
   margin: 0;
   padding: 2rem;
+  padding-top: 3rem;
   background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
   min-height: 100vh;
-}
-
-@supports (padding: max(0px)) {
-  .maintenance-container {
-    padding-top: max(2rem, env(safe-area-inset-top));
-    padding-left: max(2rem, env(safe-area-inset-left));
-    padding-right: max(2rem, env(safe-area-inset-right));
-    padding-bottom: max(2rem, env(safe-area-inset-bottom));
-  }
+  margin-top: 0;
 }
 
 .required-asterisk {
@@ -290,7 +283,7 @@ th:nth-child(5) {
 }
 
 td {
-  padding: 0.9rem 0.75rem;
+  padding: 1rem 0.75rem;
   border-bottom: 1px solid #e9ecef;
   color: #1F2937;
   font-size: 0.95rem;
@@ -298,6 +291,7 @@ td {
 
 tbody tr {
   animation: fadeInUp 0.5s ease-out forwards;
+  line-height: 1.6;
 }
 
 tbody tr:nth-child(1) { animation-delay: 0.1s; }
