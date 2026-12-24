@@ -339,7 +339,7 @@ export const UserManagement: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredUsers.map((user) => (
+                  {filteredUsers.slice(0, 1).map((user) => (
                     <tr key={user.id}>
                       <td className="email">{user.username}</td>
                       <td className="full-name">{user.full_name}</td>
@@ -374,7 +374,7 @@ export const UserManagement: React.FC = () => {
 
             {/* Mobile Card View */}
             <div className="users-cards mobile-view">
-              {filteredUsers.map((user) => (
+              {filteredUsers.slice(0, 1).map((user) => (
                 <div key={user.id} className="user-card">
                   <div className="card-header">
                     <div>
