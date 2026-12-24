@@ -197,62 +197,6 @@
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
-/* Tabs */
-.tabs-container {
-  background: white;
-  border-radius: 12px;
-  padding: 0;
-  margin-bottom: 2rem;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  border: 2px solid #f3f4f6;
-  overflow: hidden;
-}
-
-.tabs {
-  display: flex;
-  border-bottom: 2px solid #f3f4f6;
-}
-
-.tab-button {
-  flex: 1;
-  padding: 1rem 1.5rem;
-  background: white;
-  border: none;
-  color: #6B7280;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s;
-  position: relative;
-}
-
-.tab-button:hover {
-  background: #f9fafb;
-  color: #3B82F6;
-}
-
-.tab-button.active {
-  color: #3B82F6;
-  background: linear-gradient(to bottom, rgba(59, 130, 246, 0.05), transparent);
-}
-
-.tab-button.active::after {
-  content: '';
-  position: absolute;
-  bottom: -2px;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
-}
-
-.tab-label {
-  padding: 1rem 1.5rem;
-  color: #3B82F6;
-  font-size: 1rem;
-  font-weight: 600;
-}
-
 /* Users List */
 .users-list {
   min-height: 200px;

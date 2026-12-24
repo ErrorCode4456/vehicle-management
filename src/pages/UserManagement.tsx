@@ -307,15 +307,6 @@ export const UserManagement: React.FC = () => {
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="tabs-container">
-        <div className="tabs">
-          <div className="tab-label">
-            รายชื่อทั้งหมด
-          </div>
-        </div>
-      </div>
-
       {/* Users List */}
       <div className="users-list">
         {loading ? (
