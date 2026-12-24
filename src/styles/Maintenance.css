@@ -120,6 +120,18 @@
   color: #1F2937;
 }
 
+.form-group input[type="date"],
+.form-group input[type="time"],
+.form-group input[type="datetime-local"] {
+  color: #1F2937;
+}
+
+.form-group input[type="date"]::-webkit-calendar-picker-indicator,
+.form-group input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.8);
+  cursor: pointer;
+}
+
 .form-group select option {
   color: #1F2937;
   background-color: white;
