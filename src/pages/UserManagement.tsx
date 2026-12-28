@@ -371,6 +371,49 @@ export const UserManagement: React.FC = () => {
                 </tbody>
               </table>
             </div>
+
+            {/* Mobile Card View */}
+            <div className="users-cards">
+              {filteredUsers.slice(0, 1).map((user) => (
+                <div key={user.id} className="user-card">
+                  <div className="card-header">
+                    <div>
+                      <h3>{user.full_name}</h3>
+                      <p className="username">@{user.username}</p>
+                    </div>
+                    <span className={`badge ${user.role}`}>
+                      {user.role === 'admin' ? 'Admin' : 'Technician'}
+                    </span>
+                  </div>
+                  <div className="card-body">
+                    <div className="info-row">
+                      <span className="label">เบอร์โทร:</span>
+                      <span className="value">{user.phone || '-'}</span>
+                    </div>
+                    <div className="info-row">
+                      <span className="label">สร้างเมื่อ:</span>
+                      <span className="value">
+                        {new Date(user.created_at).toLocaleDateString('th-TH')}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="card-footer">
+                    <button
+                      className="btn-link btn-edit"
+                      onClick={() => handleEdit(user)}
+                    >
+                      แก้ไข
+                    </button>
+                    <button
+                      className="btn-link btn-delete"
+                      onClick={() => handleDelete(user.id, user.username)}
+                    >
+                      ลบ
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
           </>
         )}
       </div>
