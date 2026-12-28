@@ -1,13 +1,13 @@
 .navbar {
   background: white;
-  border-bottom: none;
+  border-bottom: 2px solid #e5e7eb;
   border-top: none;
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 100;
-  box-shadow: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   width: 100%;
   margin: 0;
   padding: 0;
