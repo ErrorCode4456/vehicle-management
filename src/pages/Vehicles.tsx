@@ -26,23 +26,7 @@ export const Vehicles: React.FC = () => {
     current_mileage: 0,
   })
 
-  const filteredVehicles = searchQuery
-    ? vehicles.filter((v) =>
-        v.plate_no.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (v.brand?.toLowerCase() ?? '').includes(searchQuery.toLowerCase()) ||
-        (v.model?.toLowerCase() ?? '').includes(searchQuery.toLowerCase())
-      )
-    : vehicles
-
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-
-  const filteredVehicles = searchQuery
-    ? vehicles.filter((v) =>
-        v.plate_no.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (v.brand?.toLowerCase() ?? '').includes(searchQuery.toLowerCase()) ||
-        (v.model?.toLowerCase() ?? '').includes(searchQuery.toLowerCase())
-      )
-    : vehicles
     const { name, value } = e.target
     setFormData({
       ...formData,
