@@ -21,6 +21,7 @@ export const UserManagement: React.FC = () => {
   const [formError, setFormError] = useState<string | null>(null)
   const [formLoading, setFormLoading] = useState(false)
   const [filterRole, setFilterRole] = useState('')
+  const [searchQuery, setSearchQuery] = useState('')
 
   const [formData, setFormData] = useState({
     username: '',
@@ -193,7 +194,15 @@ export const UserManagement: React.FC = () => {
     setFormError(null)
   }
 
-  const filteredUsers = filterRole ? users.filter(u => u.role === filterRole) : users
+  const filteredUsers = users.filter((user) => {
+    const matchesRole = filterRole ? user.role === filterRole : true
+    const matchesSearch = searchQuery
+      ? user.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        user.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (user.phone?.toLowerCase() ?? '').includes(searchQuery.toLowerCase())
+      : true
+    return matchesRole && matchesSearch
+  })
 
   if (!isAdmin) {
     return (
@@ -296,7 +305,16 @@ export const UserManagement: React.FC = () => {
       )}
 
       {/* Filters */}
-      <div className="filters">
+      <div className="search-filter-container">
+        <div className="search-input-group">
+          <input
+            type="text"
+            className="search-input"
+            placeholder="ค้นหา ชื่อผู้ใช้ ชื่อเต็ม หรือเบอร์โทร..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
         <div className="filter-group">
           <label>ตำแหน่ง</label>
           <select value={filterRole} onChange={(e) => setFilterRole(e.target.value)}>
