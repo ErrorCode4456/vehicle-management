@@ -10,6 +10,7 @@ export const CompanyVehicles: React.FC = () => {
   const [limit] = useState(10)
   const [offset, setOffset] = useState(0)
   const { vehicles, loading, error, total, refetch } = useCompanyVehicles(limit, offset)
+  const [searchQuery, setSearchQuery] = useState('')
   const [showForm, setShowForm] = useState(false)
   const [selectedVehicle, setSelectedVehicle] = useState<CompanyVehicle | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
@@ -33,6 +34,14 @@ export const CompanyVehicles: React.FC = () => {
   })
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+
+  const filteredVehicles = searchQuery
+    ? vehicles.filter((v) =>
+        v.plate_no.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        v.brand.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        v.model.toLowerCase().includes(searchQuery.toLowerCase())
+      )
+    : vehicles
     const { name, value } = e.target
     setFormData({
       ...formData,
@@ -173,6 +182,19 @@ export const CompanyVehicles: React.FC = () => {
         <button className="btn-primary" onClick={() => setShowForm(!showForm)}>
           {showForm ? 'ปิด' : '+ เพิ่มรถใหม่'}
         </button>
+      </div>
+
+      {/* Search Bar */}
+      <div className="search-filter-container">
+        <div className="search-input-group">
+          <input
+            type="text"
+            className="search-input"
+            placeholder="ค้นหาป้ายทะเบียน, ยี่ห้อ, รุ่น..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
       </div>
 
       {/* Add/Edit Form */}
