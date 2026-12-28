@@ -12,6 +12,7 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 2rem;
+  gap: 1rem;
 }
 
 .user-management-header h1 {
@@ -560,9 +561,10 @@ tbody tr:last-child td {
   }
 
   .user-management-header {
-    flex-direction: column;
+    flex-direction: row;
     gap: 1rem;
-    align-items: flex-start;
+    align-items: center;
+    justify-content: space-between;
   }
 
   .user-management-header h1 {
