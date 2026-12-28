@@ -374,7 +374,7 @@ export const UserManagement: React.FC = () => {
 
             {/* Mobile Card View */}
             <div className="users-cards">
-              {filteredUsers.slice(0, 1).map((user) => (
+              {filteredUsers.map((user) => (
                 <div key={user.id} className="user-card">
                   <div className="card-header">
                     <div>
