@@ -13,6 +13,11 @@ export const authService = {
       throw new Error(error.message)
     }
 
+    // Verify email exists in auth.users
+    if (!data.user || !data.user.email) {
+      throw new Error('Invalid credentials')
+    }
+
     return data
   },
 

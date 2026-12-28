@@ -24,6 +24,7 @@ export const UserManagement: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('')
 
   const [formData, setFormData] = useState({
+    email: '',
     full_name: '',
     password: '',
     role: 'technician' as 'admin' | 'technician',
@@ -112,22 +113,17 @@ export const UserManagement: React.FC = () => {
         if (updateError) throw updateError
       } else {
         // Create new user
-        if (!formData.password || !formData.full_name) {
+        if (!formData.email || !formData.password || !formData.full_name) {
           throw new Error('กรุณากรอกข้อมูลให้ครบถ้วน')
         }
-
-        // Generate auto email based on full_name
-        const sanitizedName = formData.full_name.replace(/\s+/g, '').toLowerCase()
-        const timestamp = Date.now()
-        const tempEmail = `user_${sanitizedName}_${timestamp}@local.app`
 
         // Use RPC function that runs with elevated permissions
         const { data, error: rpcError } = await supabase
           .rpc('create_user_with_profile', {
-            p_email: tempEmail,
+            p_email: formData.email,
             p_password: formData.password,
             p_full_name: formData.full_name,
-            p_username: sanitizedName,
+            p_username: formData.email.split('@')[0],
             p_role: formData.role,
             p_phone: formData.phone,
           })
@@ -149,6 +145,7 @@ export const UserManagement: React.FC = () => {
   const handleEdit = (user: User) => {
     setSelectedUser(user)
     setFormData({
+      email: user.id, // Use ID as fallback since we don't have email from profiles
       full_name: user.full_name,
       password: '',
       role: user.role,
@@ -185,6 +182,7 @@ export const UserManagement: React.FC = () => {
     setShowForm(false)
     setSelectedUser(null)
     setFormData({
+      email: '',
       full_name: '',
       password: '',
       role: 'technician',
@@ -230,6 +228,19 @@ export const UserManagement: React.FC = () => {
           {formError && <div className="error-message">{formError}</div>}
 
           <form onSubmit={handleSubmit} className="user-form">
+            <div className="form-group">
+              <label>อีเมล <span className="required">*</span></label>
+              <input
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleInputChange}
+                required
+                disabled={!!selectedUser}
+                placeholder="user@example.com"
+              />
+            </div>
+
             <div className="form-group">
               <label>ชื่อเต็ม <span className="required">*</span></label>
               <input
