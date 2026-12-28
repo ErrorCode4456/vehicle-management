@@ -196,8 +196,8 @@ export const UserManagement: React.FC = () => {
   const filteredUsers = users.filter((user) => {
     const matchesRole = filterRole ? user.role === filterRole : true
     const matchesSearch = searchQuery
-      ? user.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        user.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      ? (user.username?.toLowerCase() ?? '').includes(searchQuery.toLowerCase()) ||
+        (user.full_name?.toLowerCase() ?? '').includes(searchQuery.toLowerCase()) ||
         (user.phone?.toLowerCase() ?? '').includes(searchQuery.toLowerCase())
       : true
     return matchesRole && matchesSearch
