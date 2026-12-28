@@ -267,10 +267,12 @@ table {
 
 .col-fullname {
   width: 25%;
+  text-align: center;
 }
 
 .col-role {
   width: 15%;
+  text-align: center;
 }
 
 .col-phone {
@@ -280,10 +282,12 @@ table {
 
 .col-date {
   width: 15%;
+  text-align: center;
 }
 
 .col-actions {
   width: 30%;
+  text-align: center;
 }
 
 thead {
@@ -293,19 +297,15 @@ thead {
 
 th {
   padding: 1rem 0.75rem;
-  text-align: left;
+  text-align: center;
   font-weight: 700;
   white-space: nowrap;
-}
-
-th:nth-child(3),
-th:nth-child(4) {
-  text-align: center;
 }
 
 td {
   padding: 1.2rem 0.75rem;
   border-bottom: 1px solid #e9ecef;
+  text-align: center;
 }
 
 tbody tr {
