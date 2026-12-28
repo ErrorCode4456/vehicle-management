@@ -373,8 +373,8 @@ tbody tr:last-child td {
 
 .actions {
   display: flex;
-  gap: 0.5rem;
-  flex-wrap: nowrap;
+  gap: 0.75rem;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-start;
 }
