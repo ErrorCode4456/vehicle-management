@@ -339,7 +339,6 @@ export const UserManagement: React.FC = () => {
             <div className="users-table">
               <table>
                 <colgroup>
-                  <col className="col-username" />
                   <col className="col-fullname" />
                   <col className="col-role" />
                   <col className="col-phone" />
@@ -348,7 +347,6 @@ export const UserManagement: React.FC = () => {
                 </colgroup>
                 <thead>
                   <tr>
-                    <th>ชื่อผู้ใช้</th>
                     <th>ชื่อเต็ม</th>
                     <th>ตำแหน่ง</th>
                     <th>เบอร์โทร</th>
@@ -359,7 +357,6 @@ export const UserManagement: React.FC = () => {
                 <tbody>
                   {filteredUsers.map((user) => (
                     <tr key={user.id}>
-                      <td className="email">{user.username}</td>
                       <td className="full-name">{user.full_name}</td>
                       <td className="role">
                         <span className={`badge ${user.role}`}>
