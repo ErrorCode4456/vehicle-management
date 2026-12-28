@@ -405,16 +405,16 @@ export const CompanyVehicles: React.FC = () => {
 
         {error && <div className="error-message">{error}</div>}
 
-        {!loading && vehicles.length === 0 && (
+        {!loading && filteredVehicles.length === 0 && (
           <div className="empty-state">
             <p>ไม่มีข้อมูลรถ</p>
           </div>
         )}
 
-        {!loading && vehicles.length > 0 && (
+        {!loading && filteredVehicles.length > 0 && (
           <>
             <div className="vehicles-grid">
-              {vehicles.map((vehicle) => (
+              {filteredVehicles.map((vehicle) => (
                 <div key={vehicle.id} className="vehicle-card">
                   <div className="card-header">
                     <h3>{vehicle.plate_no}</h3>
