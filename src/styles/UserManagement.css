@@ -267,7 +267,7 @@ table {
 
 .col-fullname {
   width: 25%;
-  text-align: center;
+  text-align: left;
 }
 
 .col-role {
@@ -302,9 +302,27 @@ th {
   white-space: nowrap;
 }
 
+th:nth-child(1) {
+  text-align: left;
+}
+
+th:nth-child(5),
+th:nth-child(6) {
+  text-align: center;
+}
+
 td {
   padding: 1.2rem 0.75rem;
   border-bottom: 1px solid #e9ecef;
+  text-align: center;
+}
+
+td:nth-child(1) {
+  text-align: left;
+}
+
+td:nth-child(5),
+td:nth-child(6) {
   text-align: center;
 }
 
@@ -335,25 +353,8 @@ tbody tr:last-child td {
 .role {
   text-align: center;
   min-width: 100px;
-}
-
-.badge {
-  display: inline-block;
-  padding: 0.5rem 0.75rem;
-  border-radius: 20px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-.badge.admin {
-  background: linear-gradient(135deg, #FEE2E2 0%, #FED7D7 100%);
-  color: #DC2626;
-}
-
-.badge.technician {
-  background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
-  color: #3B82F6;
+  display: flex;
+  justify-content: center;
 }
 
 .phone {
@@ -365,6 +366,7 @@ tbody tr:last-child td {
 .date {
   color: #9CA3AF;
   font-size: 0.9rem;
+  text-align: center;
 }
 
 .actions {
@@ -372,7 +374,7 @@ tbody tr:last-child td {
   gap: 0.75rem;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
 }
 
 .btn-link {
