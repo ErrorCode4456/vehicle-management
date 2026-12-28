@@ -31,36 +31,57 @@ export const authService = {
 
   // ดึงผู้ใช้ปัจจุบัน
   async getCurrentUser(): Promise<AuthUser | null> {
-    const { data, error } = await supabase.auth.getUser()
-    
-    if (error || !data.user) {
+    try {
+      const { data, error } = await supabase.auth.getUser()
+      
+      if (error || !data.user) {
+        return null
+      }
+
+      // Try to get role from profiles table first
+      let profile: User | null = null
+      try {
+        profile = await this.getUserProfile(data.user.id)
+      } catch (profileErr) {
+        console.warn('Could not fetch profile:', profileErr)
+      }
+      
+      const role = (profile?.role || 'technician') as 'admin' | 'technician'
+
+      return {
+        id: data.user.id,
+        email: data.user.email || '',
+        user_metadata: { role },
+      }
+    } catch (err) {
+      console.error('Error getting current user:', err)
       return null
-    }
-
-    // Try to get role from profiles table first
-    const profile = await this.getUserProfile(data.user.id)
-    const role = (profile?.role || 'technician') as 'admin' | 'technician'
-
-    return {
-      id: data.user.id,
-      email: data.user.email || '',
-      user_metadata: { role },
     }
   },
 
   // ดึง user profile พร้อม role
   async getUserProfile(userId: string): Promise<User | null> {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', userId)
-      .single()
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .single()
 
-    if (error || !data) {
+      if (error) {
+        console.warn('Profile query error:', error)
+        return null
+      }
+
+      if (!data) {
+        return null
+      }
+
+      return data as User
+    } catch (err) {
+      console.error('Exception in getUserProfile:', err)
       return null
     }
-
-    return data as User
   },
 
   // ตั้งค่า password recovery
@@ -98,14 +119,26 @@ export const authService = {
   onAuthStateChange(callback: (user: AuthUser | null) => void) {
     return supabase.auth.onAuthStateChange(async (_event, session) => {
       if (session?.user) {
-        const profile = await this.getUserProfile(session.user.id)
-        callback({
-          id: session.user.id,
-          email: session.user.email || '',
-          user_metadata: {
-            role: profile?.role || 'technician',
-          },
-        })
+        try {
+          const profile = await this.getUserProfile(session.user.id)
+          callback({
+            id: session.user.id,
+            email: session.user.email || '',
+            user_metadata: {
+              role: profile?.role || 'technician',
+            },
+          })
+        } catch (err) {
+          console.warn('Error in onAuthStateChange:', err)
+          // Still set user even if profile fetch fails
+          callback({
+            id: session.user.id,
+            email: session.user.email || '',
+            user_metadata: {
+              role: 'technician',
+            },
+          })
+        }
       } else {
         callback(null)
       }
