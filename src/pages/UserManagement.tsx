@@ -38,24 +38,11 @@ export const UserManagement: React.FC = () => {
   const loadUsers = async () => {
     setLoading(true)
     try {
-      // Try to use RPC function first
-      try {
-        const { data, error } = await supabase
-          .rpc('get_users_with_email')
-
-        if (!error && data) {
-          setUsers(data)
-          return
-        }
-      } catch (rpcErr) {
-        console.log('RPC not available, using fallback')
-      }
-
-      // Fallback: load profiles only
       const { data, error } = await supabase
         .from('profiles')
         .select(`
           id,
+          username,
           full_name,
           role,
           phone,
@@ -68,7 +55,7 @@ export const UserManagement: React.FC = () => {
       // Map to User format
       const users = data?.map(profile => ({
         id: profile.id,
-        username: profile.id.substring(0, 8), // Show first 8 chars of ID
+        username: profile.username || profile.id.substring(0, 8),
         full_name: profile.full_name,
         role: profile.role,
         phone: profile.phone,
