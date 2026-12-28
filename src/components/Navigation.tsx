@@ -101,7 +101,7 @@ export const Navigation: React.FC = () => {
           </ul>
         </div>
       </nav>
-      <main style={{ marginTop: '70px', paddingTop: '1rem', flex: 1, width: '100%', overflowY: 'auto', overflowX: 'hidden' }}>
+      <main style={{ marginTop: '70px', paddingTop: '0', flex: 1, width: '100%', overflowY: 'auto', overflowX: 'hidden' }}>
         <Outlet />
       </main>
     </>
