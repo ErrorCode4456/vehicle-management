@@ -38,11 +38,24 @@ export const UserManagement: React.FC = () => {
   const loadUsers = async () => {
     setLoading(true)
     try {
+      // Try to use RPC function first
+      try {
+        const { data, error } = await supabase
+          .rpc('get_users_with_email')
+
+        if (!error && data) {
+          setUsers(data)
+          return
+        }
+      } catch (rpcErr) {
+        console.log('RPC not available, using fallback')
+      }
+
+      // Fallback: load profiles only
       const { data, error } = await supabase
         .from('profiles')
         .select(`
           id,
-          username,
           full_name,
           role,
           phone,
@@ -55,7 +68,7 @@ export const UserManagement: React.FC = () => {
       // Map to User format
       const users = data?.map(profile => ({
         id: profile.id,
-        username: profile.username || profile.id.substring(0, 8),
+        username: profile.id.substring(0, 8), // Show first 8 chars of ID
         full_name: profile.full_name,
         role: profile.role,
         phone: profile.phone,
@@ -305,7 +318,7 @@ export const UserManagement: React.FC = () => {
         ) : (
           <>
             {/* Desktop Table View */}
-            <div className="users-table desktop-view">
+            <div className="users-table">
               <table>
                 <colgroup>
                   <col className="col-username" />
@@ -326,7 +339,7 @@ export const UserManagement: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredUsers.slice(0, 1).map((user) => (
+                  {filteredUsers.map((user) => (
                     <tr key={user.id}>
                       <td className="email">{user.username}</td>
                       <td className="full-name">{user.full_name}</td>
@@ -357,49 +370,6 @@ export const UserManagement: React.FC = () => {
                   ))}
                 </tbody>
               </table>
-            </div>
-
-            {/* Mobile Card View */}
-            <div className="users-cards mobile-view">
-              {filteredUsers.slice(0, 1).map((user) => (
-                <div key={user.id} className="user-card">
-                  <div className="card-header">
-                    <div>
-                      <h3>{user.full_name}</h3>
-                      <p className="username">@{user.username}</p>
-                    </div>
-                    <span className={`badge ${user.role}`}>
-                      {user.role === 'admin' ? 'Admin' : 'Technician'}
-                    </span>
-                  </div>
-                  <div className="card-body">
-                    <div className="info-row">
-                      <span className="label">เบอร์โทร:</span>
-                      <span className="value">{user.phone || '-'}</span>
-                    </div>
-                    <div className="info-row">
-                      <span className="label">สร้างเมื่อ:</span>
-                      <span className="value">
-                        {new Date(user.created_at).toLocaleDateString('th-TH')}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="card-footer">
-                    <button
-                      className="btn-link btn-edit"
-                      onClick={() => handleEdit(user)}
-                    >
-                      แก้ไข
-                    </button>
-                    <button
-                      className="btn-link btn-delete"
-                      onClick={() => handleDelete(user.id, user.username)}
-                    >
-                      ลบ
-                    </button>
-                  </div>
-                </div>
-              ))}
             </div>
           </>
         )}
