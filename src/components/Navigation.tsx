@@ -1,5 +1,5 @@
 import React from 'react'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import '../styles/Navigation.css'
@@ -7,6 +7,7 @@ import '../styles/Navigation.css'
 export const Navigation: React.FC = () => {
   const { user, isAdmin, isTechnician, signOut } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [menuOpen, setMenuOpen] = React.useState(false)
 
   const handleLogout = async () => {
@@ -41,19 +42,19 @@ export const Navigation: React.FC = () => {
 
           <ul className={`nav-menu ${menuOpen ? 'active' : ''}`}>
             <li className="nav-item">
-              <a href="/dashboard" className="nav-link" onClick={closeMenu}>
+              <a href="/dashboard" className={`nav-link ${location.pathname === '/dashboard' ? 'active' : ''}`} onClick={closeMenu}>
                 แดชบอร์ด
               </a>
             </li>
 
             <li className="nav-item">
-              <a href="/vehicles" className="nav-link" onClick={closeMenu}>
+              <a href="/vehicles" className={`nav-link ${location.pathname === '/vehicles' ? 'active' : ''}`} onClick={closeMenu}>
                 รถลูกค้า
               </a>
             </li>
 
             <li className="nav-item">
-              <a href="/maintenance" className="nav-link" onClick={closeMenu}>
+              <a href="/maintenance" className={`nav-link ${location.pathname === '/maintenance' ? 'active' : ''}`} onClick={closeMenu}>
                 ประวัติซ่อม
               </a>
             </li>
@@ -65,17 +66,17 @@ export const Navigation: React.FC = () => {
                   <span className="nav-title">ผู้ดูแลระบบ</span>
                 </li>
                 <li className="nav-item">
-                  <a href="/admin/company-vehicles" className="nav-link" onClick={closeMenu}>
+                  <a href="/admin/company-vehicles" className={`nav-link ${location.pathname === '/admin/company-vehicles' ? 'active' : ''}`} onClick={closeMenu}>
                     รถของบริษัท
                   </a>
                 </li>
                 <li className="nav-item">
-                  <a href="/admin/reports" className="nav-link" onClick={closeMenu}>
+                  <a href="/admin/reports" className={`nav-link ${location.pathname === '/admin/reports' ? 'active' : ''}`} onClick={closeMenu}>
                     รายงาน
                   </a>
                 </li>
                 <li className="nav-item">
-                  <a href="/admin/users" className="nav-link" onClick={closeMenu}>
+                  <a href="/admin/users" className={`nav-link ${location.pathname === '/admin/users' ? 'active' : ''}`} onClick={closeMenu}>
                     จัดการผู้ใช้
                   </a>
                 </li>

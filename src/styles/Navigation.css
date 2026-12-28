@@ -100,6 +100,13 @@
   color: #3B82F6;
 }
 
+.nav-link.active {
+  background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+  color: white;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
 .nav-divider {
   width: 1px;
   height: 30px;
