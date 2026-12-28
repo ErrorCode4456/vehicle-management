@@ -10,7 +10,6 @@ export const Vehicles: React.FC = () => {
   const [limit] = useState(10)
   const [offset, setOffset] = useState(0)
   const { vehicles, loading, error, total, refetch } = useVehicles(limit, offset)
-  const [searchQuery, setSearchQuery] = useState('')
   const [showForm, setShowForm] = useState(false)
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
@@ -25,17 +24,6 @@ export const Vehicles: React.FC = () => {
     status: 'active' as const,
     current_mileage: 0,
   })
-
-  const handleSearch = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!searchQuery.trim()) {
-      refetch()
-      return
-    }
-
-    setOffset(0)
-    // Search implementation in next phase
-  }
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target
