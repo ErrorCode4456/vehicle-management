@@ -442,7 +442,43 @@ export const Maintenance: React.FC = () => {
         )}
       </div>
 
-      {/* Filters */}
+      {/* Search and Filters */}
+      <div className="search-filter-container">
+        <div className="search-input-group">
+          <input
+            type="text"
+            className="search-input"
+            placeholder="ค้นหา ทะเบียน ชื่อรถ หรือรายละเอียด..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+
+        <div className="filter-group">
+          <label>รถ</label>
+          <select value={filterVehicle} onChange={(e) => setFilterVehicle(e.target.value)}>
+            <option value="">ทั้งหมด</option>
+            {vehicles.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.plate_no} - {v.brand} {v.model}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="filter-group">
+          <label>สถานะ</label>
+          <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
+            <option value="">ทั้งหมด</option>
+            <option value="pending">รอดำเนินการ</option>
+            <option value="in_progress">กำลังดำเนินการ</option>
+            <option value="done">เสร็จสิ้น</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Old filters div - remove this */}
+      {false && (
       <div className="filters">
         <div className="filter-group">
           <label>รถ</label>
@@ -466,6 +502,7 @@ export const Maintenance: React.FC = () => {
           </select>
         </div>
       </div>
+      )}
 
       {/* Add/Edit Form */}
       {showForm && (isAdmin || isTechnician) && (
