@@ -154,6 +154,12 @@ export const CompanyVehicles: React.FC = () => {
     return badges[status] || status
   }
 
+  const filteredVehicles = vehicles.filter((vehicle: CompanyVehicle) =>
+    vehicle.plate_no.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    vehicle.brand?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    vehicle.model?.toLowerCase().includes(searchQuery.toLowerCase())
+  )
+
   const totalPages = Math.ceil(total / limit)
   const currentPage = Math.floor(offset / limit) + 1
 
@@ -397,16 +403,22 @@ export const CompanyVehicles: React.FC = () => {
 
         {error && <div className="error-message">{error}</div>}
 
+        {!loading && filteredVehicles.length === 0 && vehicles.length > 0 && (
+          <div className="empty-state">
+            <p>ไม่พบผลการค้นหา</p>
+          </div>
+        )}
+
         {!loading && vehicles.length === 0 && (
           <div className="empty-state">
             <p>ไม่มีข้อมูลรถ</p>
           </div>
         )}
 
-        {!loading && vehicles.length > 0 && (
+        {!loading && filteredVehicles.length > 0 && (
           <>
             <div className="vehicles-grid">
-              {vehicles.map((vehicle) => (
+              {filteredVehicles.map((vehicle: CompanyVehicle) => (
                 <div key={vehicle.id} className="vehicle-card">
                   <div className="card-header">
                     <h3>{vehicle.plate_no}</h3>
