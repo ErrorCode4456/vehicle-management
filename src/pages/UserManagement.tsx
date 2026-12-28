@@ -131,8 +131,26 @@ export const UserManagement: React.FC = () => {
             p_phone: formData.phone,
           })
 
-        if (rpcError) throw new Error(rpcError.message)
-        if (!data?.success) throw new Error(data?.message || 'ไม่สามารถสร้างผู้ใช้')
+        if (rpcError) {
+          console.error('RPC error:', rpcError)
+          throw new Error(rpcError.message || 'ไม่สามารถสร้างผู้ใช้')
+        }
+        if (!data?.success) {
+          console.error('RPC failed:', data)
+          throw new Error(data?.message || 'ไม่สามารถสร้างผู้ใช้')
+        }
+
+        // Verify profile was created
+        await new Promise(resolve => setTimeout(resolve, 500))
+        const { data: profileData, error: profileError } = await supabase
+          .from('profiles')
+          .select('id')
+          .eq('id', data.user_id)
+          .single()
+
+        if (profileError || !profileData) {
+          throw new Error('สร้างผู้ใช้สำเร็จ แต่ profile ไม่สมบูรณ์ ลองสร้างใหม่')
+        }
       }
 
       await loadUsers()

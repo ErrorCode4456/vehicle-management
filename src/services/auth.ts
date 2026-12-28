@@ -4,21 +4,33 @@ import { User, AuthUser } from '../types'
 export const authService = {
   // ลงชื่อเข้า
   async signIn(email: string, password: string) {
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    })
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      })
 
-    if (error) {
-      throw new Error(error.message)
+      if (error) {
+        throw new Error(error.message)
+      }
+
+      // Verify email exists in auth.users
+      if (!data.user || !data.user.email) {
+        throw new Error('Invalid credentials')
+      }
+
+      // Ensure profile exists
+      const profile = await this.getUserProfile(data.user.id)
+      if (!profile) {
+        console.warn('Profile not found for user:', data.user.id)
+        // Don't fail - user is authenticated, we'll default to technician role
+      }
+
+      return data
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'ไม่สามารถเข้าสู่ระบบ'
+      throw new Error(message)
     }
-
-    // Verify email exists in auth.users
-    if (!data.user || !data.user.email) {
-      throw new Error('Invalid credentials')
-    }
-
-    return data
   },
 
   // ลงชื่อออก
