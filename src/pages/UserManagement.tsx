@@ -52,11 +52,12 @@ export const UserManagement: React.FC = () => {
         console.log('RPC not available, using fallback')
       }
 
-      // Fallback: load profiles only
+      // Fallback: load profiles with email
       const { data, error } = await supabase
         .from('profiles')
         .select(`
           id,
+          email,
           full_name,
           role,
           phone,
@@ -69,6 +70,7 @@ export const UserManagement: React.FC = () => {
       // Map to User format
       const users = data?.map(profile => ({
         id: profile.id,
+        email: profile.email,
         username: profile.id.substring(0, 8), // Show first 8 chars of ID
         full_name: profile.full_name,
         role: profile.role,
@@ -100,10 +102,11 @@ export const UserManagement: React.FC = () => {
 
     try {
       if (selectedUser) {
-        // Update user
+        // Update user profile
         const { error: updateError } = await supabase
           .from('profiles')
           .update({
+            email: formData.email,
             full_name: formData.full_name,
             role: formData.role,
             phone: formData.phone,
@@ -145,7 +148,7 @@ export const UserManagement: React.FC = () => {
   const handleEdit = (user: User) => {
     setSelectedUser(user)
     setFormData({
-      email: user.id, // Use ID as fallback since we don't have email from profiles
+      email: (user as any).email || user.id,
       full_name: user.full_name,
       password: '',
       role: user.role,
