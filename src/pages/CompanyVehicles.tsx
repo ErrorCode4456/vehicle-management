@@ -187,17 +187,6 @@ export const CompanyVehicles: React.FC = () => {
         </button>
       </div>
 
-      {/* Search Bar */}
-      <form onSubmit={handleSearch} className="search-form">
-        <input
-          type="text"
-          placeholder="ค้นหาป้ายทะเบียน, ยี่ห้อ, รุ่น..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-        />
-        <button type="submit">ค้นหา</button>
-      </form>
-
       {/* Add/Edit Form */}
       {showForm && (
         <div className="form-container">
