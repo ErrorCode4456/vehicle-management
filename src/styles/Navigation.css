@@ -273,7 +273,7 @@
 
   .btn-logout {
     width: calc(100% - 3rem);
-    margin: 1rem 1.5rem 0;
+    margin: 0.5rem 1.5rem;
     padding: 0.6rem 1rem;
     font-size: 0.85rem;
     display: block;
