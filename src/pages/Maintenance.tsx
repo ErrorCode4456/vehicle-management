@@ -16,6 +16,7 @@ export const Maintenance: React.FC = () => {
   const [selectedLog, setSelectedLog] = useState<MaintenanceLog | null>(null)
   const [filterVehicle, setFilterVehicle] = useState('')
   const [filterStatus, setFilterStatus] = useState('')
+  const [searchQuery, setSearchQuery] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
   const [formLoading, setFormLoading] = useState(false)
   const [showDetail, setShowDetail] = useState(false)
@@ -77,11 +78,6 @@ export const Maintenance: React.FC = () => {
 
     loadData()
   }, [filterVehicle])
-
-  // Filter logs by status
-  const filteredLogs = filterStatus
-    ? logs.filter((log) => log.status === filterStatus)
-    : logs
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
@@ -424,6 +420,17 @@ export const Maintenance: React.FC = () => {
     return vehicle ? `${vehicle.plate_no} (${vehicle.brand} ${vehicle.model})` : vehicleId
   }
 
+  // Filter logs by search + status
+  const filteredLogs = logs.filter((log) => {
+    const matchesStatus = filterStatus ? log.status === filterStatus : true
+    const matchesSearch = searchQuery
+      ? getVehicleName(log.vehicle_id, log).toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (log.plate_no?.toLowerCase() ?? '').includes(searchQuery.toLowerCase()) ||
+        (log.description?.toLowerCase() ?? '').includes(searchQuery.toLowerCase())
+      : true
+    return matchesStatus && matchesSearch
+  })
+
   return (
     <div className="maintenance-container">
       <div className="maintenance-header">
@@ -638,6 +645,28 @@ export const Maintenance: React.FC = () => {
           </form>
         </div>
       )}
+
+      {/* Search and Filters */}
+      <div className="search-filter-container">
+        <input
+          type="text"
+          className="search-input"
+          placeholder="ค้นหาชื่อรถ ทะเบียน หรือรายละเอียด..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
+        <div className="filters">
+          <div className="filter-group">
+            <label>สถานะ</label>
+            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
+              <option value="">ทั้งหมด</option>
+              <option value="pending">รอดำเนินการ</option>
+              <option value="in_progress">กำลังดำเนินการ</option>
+              <option value="done">เสร็จสิ้น</option>
+            </select>
+          </div>
+        </div>
+      </div>
 
       {/* Maintenance List */}
       <div className="maintenance-list">
