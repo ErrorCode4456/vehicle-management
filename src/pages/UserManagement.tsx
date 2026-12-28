@@ -24,7 +24,6 @@ export const UserManagement: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('')
 
   const [formData, setFormData] = useState({
-    username: '',
     full_name: '',
     password: '',
     role: 'technician' as 'admin' | 'technician',
@@ -113,12 +112,14 @@ export const UserManagement: React.FC = () => {
         if (updateError) throw updateError
       } else {
         // Create new user
-        if (!formData.username || !formData.password || !formData.full_name) {
+        if (!formData.password || !formData.full_name) {
           throw new Error('กรุณากรอกข้อมูลให้ครบถ้วน')
         }
 
-        // ใช้ username เป็น email สำหรับ auth
-        const tempEmail = `${formData.username}@local.app`
+        // Generate auto email based on full_name
+        const sanitizedName = formData.full_name.replace(/\s+/g, '').toLowerCase()
+        const timestamp = Date.now()
+        const tempEmail = `user_${sanitizedName}_${timestamp}@local.app`
 
         // Use RPC function that runs with elevated permissions
         const { data, error: rpcError } = await supabase
@@ -126,7 +127,7 @@ export const UserManagement: React.FC = () => {
             p_email: tempEmail,
             p_password: formData.password,
             p_full_name: formData.full_name,
-            p_username: formData.username,
+            p_username: sanitizedName,
             p_role: formData.role,
             p_phone: formData.phone,
           })
@@ -148,7 +149,6 @@ export const UserManagement: React.FC = () => {
   const handleEdit = (user: User) => {
     setSelectedUser(user)
     setFormData({
-      username: user.username,
       full_name: user.full_name,
       password: '',
       role: user.role,
@@ -185,7 +185,6 @@ export const UserManagement: React.FC = () => {
     setShowForm(false)
     setSelectedUser(null)
     setFormData({
-      username: '',
       full_name: '',
       password: '',
       role: 'technician',
@@ -231,20 +230,6 @@ export const UserManagement: React.FC = () => {
           {formError && <div className="error-message">{formError}</div>}
 
           <form onSubmit={handleSubmit} className="user-form">
-            <div className="form-group">
-              <label>ชื่อผู้ใช้ {!selectedUser && <span className="required">*</span>}</label>
-              <input
-                type="text"
-                name="username"
-                value={formData.username}
-                onChange={handleInputChange}
-                disabled={selectedUser ? true : false}
-                placeholder="เช่น admin123, tech01"
-                required={!selectedUser}
-              />
-              {selectedUser && <small>ไม่สามารถแก้ไขชื่อผู้ใช้</small>}
-            </div>
-
             <div className="form-group">
               <label>ชื่อเต็ม <span className="required">*</span></label>
               <input
