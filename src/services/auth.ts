@@ -2,33 +2,61 @@ import { supabase } from './supabase'
 import { User, AuthUser } from '../types'
 
 export const authService = {
-  // สร้าง user ใหม่ (admin only)
-  async createUserDirect(email: string, password: string, fullName: string, role: 'admin' | 'technician', phone?: string) {
+  // สร้าง user ด้วย service role (backend)
+  async createUserWithServiceRole(email: string, password: string, fullName: string, role: 'admin' | 'technician', phone?: string) {
     try {
-      // Use RPC with better error handling
-      const { data, error } = await supabase
-        .rpc('create_user_with_profile', {
-          p_email: email,
-          p_password: password,
-          p_full_name: fullName,
-          p_username: email.split('@')[0],
-          p_role: role,
-          p_phone: phone || null,
+      const supabaseUrl = (import.meta as any).env.VITE_SUPABASE_URL
+      const adminKey = (import.meta as any).env.VITE_SUPABASE_ADMIN_KEY
+
+      if (!supabaseUrl || !adminKey) {
+        throw new Error('Supabase admin key not configured')
+      }
+
+      // สร้าง user ใหม่
+      const response = await fetch(
+        `${supabaseUrl}/auth/v1/admin/users`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${adminKey}`,
+          },
+          body: JSON.stringify({
+            email,
+            password,
+            user_metadata: {
+              full_name: fullName,
+            },
+            email_confirm: true,
+          }),
+        }
+      )
+
+      if (!response.ok) {
+        const error = await response.json()
+        throw new Error(error.message || `HTTP ${response.status}`)
+      }
+
+      const data = await response.json()
+      const userId = data.user.id
+
+      // สร้าง profile
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .insert({
+          id: userId,
+          email,
+          full_name: fullName,
+          role,
+          phone: phone || null,
         })
 
-      if (error) {
-        console.error('RPC error:', error)
-        throw new Error(`Failed to create user: ${error.message}`)
-      }
+      if (profileError) throw profileError
 
-      if (!data?.success) {
-        console.error('RPC returned error:', data)
-        throw new Error(data?.message || 'Failed to create user')
-      }
-
-      return { success: true, userId: data.user_id, email: data.email }
+      return { success: true, userId, email }
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Unknown error'
+      console.error('createUserWithServiceRole error:', err)
       throw new Error(message)
     }
   },

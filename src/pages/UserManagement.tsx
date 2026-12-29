@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { supabase } from '../services/supabase'
+import { authService } from '../services/auth'
 import { useAuth } from '../contexts/AuthContext'
 import '../styles/UserManagement.css'
 
@@ -115,16 +116,23 @@ export const UserManagement: React.FC = () => {
 
         if (updateError) throw updateError
       } else {
-        // Create new user - สร้างใน SQL แล้วให้ user reset password เอง
+        // Create new user
         if (!formData.email || !formData.password || !formData.full_name) {
           throw new Error('กรุณากรอกข้อมูลให้ครบถ้วน')
         }
 
-        // ใช้ Supabase admin function ผ่าน RPC แต่ถ้าไม่ได้ให้สร้าง profile ตรง ๆ
-        // สำหรับตอนนี้ ให้ user ตรวจสอบ email จาก admin
-        alert('⚠️ ชั่วคราว: กรุณา:\n1. ไปที่ Supabase Auth → Users\n2. คลิก Add User\n3. ใส่ email: ' + formData.email + '\n4. ใส่ password: ' + formData.password + '\n5. Save\n\nแล้ว refresh หน้านี้')
-        
-        return
+        // Use authService with admin key
+        const result = await authService.createUserWithServiceRole(
+          formData.email,
+          formData.password,
+          formData.full_name,
+          formData.role,
+          formData.phone
+        )
+
+        if (!result.success) {
+          throw new Error('ไม่สามารถสร้างผู้ใช้')
+        }
       }
 
       await loadUsers()
