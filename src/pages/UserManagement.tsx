@@ -144,6 +144,7 @@ export const UserManagement: React.FC = () => {
         phone: '',
       })
       handleCancel()
+      
       alert('✅ สร้างผู้ใช้สำเร็จ')
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : 'เกิดข้อผิดพลาด'
