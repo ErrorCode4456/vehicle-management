@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react'
 import { supabase } from '../services/supabase'
-import { authService } from '../services/auth'
 import { useAuth } from '../contexts/AuthContext'
 import '../styles/UserManagement.css'
 
