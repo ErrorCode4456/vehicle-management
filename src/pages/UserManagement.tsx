@@ -144,6 +144,14 @@ export const UserManagement: React.FC = () => {
         phone: '',
       })
       handleCancel()
+      
+      // ✅ Refresh user กลับเป็น admin
+      const refreshedUser = await authService.refreshCurrentUser()
+      if (refreshedUser) {
+        // Update context via useAuth
+        window.location.reload()
+      }
+      
       alert('✅ สร้างผู้ใช้สำเร็จ')
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : 'เกิดข้อผิดพลาด'

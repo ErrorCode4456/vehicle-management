@@ -52,6 +52,36 @@ export const authService = {
     }
   },
 
+  // Refresh current user from session
+  async refreshCurrentUser(): Promise<AuthUser | null> {
+    try {
+      const { data, error } = await supabase.auth.getSession()
+      
+      if (error || !data.session) {
+        return null
+      }
+
+      const user = data.session.user
+      
+      // ดึง profile ใหม่
+      const { data: profileData } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', user.id)
+        .single()
+      
+      const role = (profileData?.role || 'technician') as 'admin' | 'technician'
+
+      return {
+        id: user.id,
+        email: user.email || '',
+        user_metadata: { role },
+      }
+    } catch (err) {
+      return null
+    }
+  },
+
   // Get current session
   async getCurrentSession() {
     const { data, error } = await supabase.auth.getSession()
