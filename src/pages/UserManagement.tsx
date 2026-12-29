@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { supabase } from '../services/supabase'
+import { authService } from '../services/auth'
 import { useAuth } from '../contexts/AuthContext'
 import '../styles/UserManagement.css'
 
@@ -120,24 +121,17 @@ export const UserManagement: React.FC = () => {
           throw new Error('กรุณากรอกข้อมูลให้ครบถ้วน')
         }
 
-        // Use RPC function that runs with elevated permissions
-        const { data, error: rpcError } = await supabase
-          .rpc('create_user_with_profile', {
-            p_email: formData.email,
-            p_password: formData.password,
-            p_full_name: formData.full_name,
-            p_username: formData.email.split('@')[0],
-            p_role: formData.role,
-            p_phone: formData.phone,
-          })
+        // Use authService to create user
+        const result = await authService.createUserDirect(
+          formData.email,
+          formData.password,
+          formData.full_name,
+          formData.role,
+          formData.phone
+        )
 
-        if (rpcError) {
-          console.error('RPC error:', rpcError)
-          throw new Error(rpcError.message || 'ไม่สามารถสร้างผู้ใช้')
-        }
-        if (!data?.success) {
-          console.error('RPC failed:', data)
-          throw new Error(data?.message || 'ไม่สามารถสร้างผู้ใช้')
+        if (!result.success) {
+          throw new Error('ไม่สามารถสร้างผู้ใช้')
         }
 
         // Verify profile was created
@@ -145,11 +139,11 @@ export const UserManagement: React.FC = () => {
         const { data: profileData, error: profileError } = await supabase
           .from('profiles')
           .select('id')
-          .eq('id', data.user_id)
+          .eq('id', result.userId)
           .single()
 
         if (profileError || !profileData) {
-          throw new Error('สร้างผู้ใช้สำเร็จ แต่ profile ไม่สมบูรณ์ ลองสร้างใหม่')
+          throw new Error('สร้างผู้ใช้สำเร็จ แต่ profile ไม่สมบูรณ์')
         }
       }
 

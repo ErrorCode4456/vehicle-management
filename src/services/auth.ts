@@ -2,6 +2,37 @@ import { supabase } from './supabase'
 import { User, AuthUser } from '../types'
 
 export const authService = {
+  // สร้าง user ใหม่ (admin only)
+  async createUserDirect(email: string, password: string, fullName: string, role: 'admin' | 'technician', phone?: string) {
+    try {
+      // Use RPC with better error handling
+      const { data, error } = await supabase
+        .rpc('create_user_with_profile', {
+          p_email: email,
+          p_password: password,
+          p_full_name: fullName,
+          p_username: email.split('@')[0],
+          p_role: role,
+          p_phone: phone || null,
+        })
+
+      if (error) {
+        console.error('RPC error:', error)
+        throw new Error(`Failed to create user: ${error.message}`)
+      }
+
+      if (!data?.success) {
+        console.error('RPC returned error:', data)
+        throw new Error(data?.message || 'Failed to create user')
+      }
+
+      return { success: true, userId: data.user_id, email: data.email }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unknown error'
+      throw new Error(message)
+    }
+  },
+
   // ลงชื่อเข้า
   async signIn(email: string, password: string) {
     try {

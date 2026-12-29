@@ -177,15 +177,14 @@
 }
 
 .search-input {
-  padding: 0.75rem 0.85rem;
+  padding: 0.85rem;
   border: 2px solid #e9ecef;
   border-radius: 8px;
   font-size: 0.95rem;
   background: white;
   transition: all 0.3s;
   font-family: inherit;
-  min-width: 280px;
-  width: 100%;
+  min-width: 300px;
 }
 
 .search-input:focus {
