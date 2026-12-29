@@ -44,9 +44,6 @@ export const authService = {
         throw new Error(`Profile error: ${profileError.message}`)
       }
 
-      // ✅ Sign out ทันทีเพื่อไม่ให้ auto-login user ใหม่
-      await supabase.auth.signOut({ scope: 'local' })
-
       return { success: true, userId: data.user.id, email }
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Unknown error'
