@@ -32,6 +32,9 @@ export const authService = {
 
       if (profileError) throw profileError
 
+      // Sign out ทันที (ไม่ให้ login อัตโนมัติ)
+      await supabase.auth.signOut()
+
       return { success: true, userId: data.user.id, email }
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Unknown error'
