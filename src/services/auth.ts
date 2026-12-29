@@ -26,13 +26,18 @@ export const authService = {
       // สร้าง profile พร้อม role
       const { error: profileError } = await supabase
         .from('profiles')
-        .upsert({
-          id: data.user.id,
-          email: email.toLowerCase(),
-          full_name: fullName,
-          role: role,
-          phone: phone || null,
-        })
+        .upsert(
+          {
+            id: data.user.id,
+            email: email.toLowerCase(),
+            full_name: fullName,
+            role: role,
+            phone: phone || null,
+          },
+          {
+            onConflict: 'id',
+          }
+        )
 
       if (profileError) {
         console.error('Profile upsert error:', profileError)
