@@ -133,6 +133,10 @@ export const UserManagement: React.FC = () => {
         if (!result.success) {
           throw new Error('ไม่สามารถสร้างผู้ใช้')
         }
+
+        // Logout admin เพื่อให้ load user ถูก
+        await authService.signOut()
+        window.location.href = '/login'
       }
 
       await loadUsers()
