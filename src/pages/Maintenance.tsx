@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import Swal from 'sweetalert2'
 import { useAuth } from '../contexts/AuthContext'
 import { maintenanceService } from '../services/maintenance'
 import { vehicleService } from '../services/vehicle'
@@ -78,6 +79,45 @@ export const Maintenance: React.FC = () => {
 
     loadData()
   }, [filterVehicle])
+
+  // ✅ Listen for admin notifications - both from storage and on page load
+  useEffect(() => {
+    if (!isAdmin) return
+
+    const checkAndShowNotifications = async () => {
+      const notifications = JSON.parse(localStorage.getItem('adminNotifications') || '[]')
+      const unreadNotifications = notifications.filter((n: any) => !n.read)
+      
+      if (unreadNotifications.length > 0) {
+        const latestNotif = unreadNotifications[0]
+        
+        await Swal.fire({
+          title: 'รายงานใหม่',
+          text: latestNotif.message,
+          icon: 'info',
+          confirmButtonText: 'ดู',
+          confirmButtonColor: '#3b82f6',
+        })
+        
+        // ทำเครื่องหมายว่าอ่านแล้ว
+        latestNotif.read = true
+        localStorage.setItem('adminNotifications', JSON.stringify(notifications))
+      }
+    }
+
+    // Check on mount
+    checkAndShowNotifications()
+
+    // Listen to storage changes from other tabs
+    const handleNotification = (e: StorageEvent) => {
+      if (e.key === 'adminNotificationTrigger') {
+        checkAndShowNotifications()
+      }
+    }
+
+    window.addEventListener('storage', handleNotification)
+    return () => window.removeEventListener('storage', handleNotification)
+  }, [isAdmin])
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
@@ -365,14 +405,28 @@ export const Maintenance: React.FC = () => {
       reports.push(reportData)
       localStorage.setItem('submittedReports', JSON.stringify(reports))
 
+      // ✅ ส่ง notification ให้ admin
+      const adminNotifications = JSON.parse(localStorage.getItem('adminNotifications') || '[]')
+      adminNotifications.push({
+        id: Date.now(),
+        type: 'new_report',
+        message: `มีรายงานใหม่จาก ${(log as any).technician_name || 'ช่าง'}: ${log.plate_no}`,
+        reportData: reportData,
+        timestamp: new Date().toISOString(),
+        read: false,
+      })
+      localStorage.setItem('adminNotifications', JSON.stringify(adminNotifications))
+
       // ตั้ง flag เพื่อให้ Reports page รีเฟรช
       localStorage.setItem('reportsRefreshTrigger', Date.now().toString())
+      // ตั้ง flag เพื่อให้ admin's maintenance page รับ notification
+      localStorage.setItem('adminNotificationTrigger', Date.now().toString())
 
       setShowDetail(false)
       alert('ส่งรายงานเสร็จสิ้น')
       
-      // เปลี่ยนไปหน้า Reports
-      window.location.href = '/admin/reports'
+      // เปลี่ยนไปหน้า Reports ของ technician
+      window.location.href = '/technician/reports'
     } catch (err) {
       alert('Error: ' + (err instanceof Error ? err.message : 'Unknown'))
     }

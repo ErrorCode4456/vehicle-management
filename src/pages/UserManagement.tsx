@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import Swal from 'sweetalert2'
 import { supabase } from '../services/supabase'
 import { authService } from '../services/auth'
 import { useAuth } from '../contexts/AuthContext'
@@ -14,7 +15,7 @@ interface User {
 }
 
 export const UserManagement: React.FC = () => {
-  const { isAdmin, refreshUser } = useAuth()
+  const { isAdmin, refreshUser, pauseAuthListener, resumeAuthListener } = useAuth()
   const [users, setUsers] = useState<User[]>([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
@@ -102,6 +103,9 @@ export const UserManagement: React.FC = () => {
     setFormLoading(true)
 
     try {
+      // ⏸️ Pause auth listener to prevent context from updating to new user
+      pauseAuthListener()
+
       if (selectedUser) {
         // Update user profile
         const { error: updateError } = await supabase
@@ -143,6 +147,9 @@ export const UserManagement: React.FC = () => {
       // ✅ Force refresh admin user in context
       await refreshUser()
       
+      // ▶️ Resume listening for future auth changes
+      resumeAuthListener()
+      
       setFormData({
         email: '',
         full_name: '',
@@ -152,8 +159,15 @@ export const UserManagement: React.FC = () => {
       })
       handleCancel()
       
-      alert('✅ สร้างผู้ใช้สำเร็จ')
+      await Swal.fire({
+        title: 'สำเร็จ',
+        text: 'สร้างผู้ใช้สำเร็จแล้ว',
+        icon: 'success',
+        confirmButtonText: 'ตกลง',
+        confirmButtonColor: '#10b981',
+      })
     } catch (err) {
+      resumeAuthListener() // Resume on error too
       const errorMsg = err instanceof Error ? err.message : 'เกิดข้อผิดพลาด'
       setFormError(errorMsg)
     } finally {
@@ -174,7 +188,17 @@ export const UserManagement: React.FC = () => {
   }
 
   const handleDelete = async (userId: string, userName: string) => {
-    if (!confirm(`ยืนยันการลบผู้ใช้ ${userName}?`)) return
+    const result = await Swal.fire({
+      title: 'ยืนยันการลบ',
+      text: `ลบผู้ใช้ ${userName}?`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'ลบ',
+      cancelButtonText: 'ยกเลิก',
+      confirmButtonColor: '#ef4444',
+    })
+
+    if (!result.isConfirmed) return
 
     try {
       setFormLoading(true)
@@ -189,9 +213,25 @@ export const UserManagement: React.FC = () => {
       if (!data?.success) throw new Error(data?.message || 'ไม่สามารถลบผู้ใช้')
 
       await loadUsers()
+
+      await Swal.fire({
+        title: 'สำเร็จ',
+        text: 'ลบผู้ใช้สำเร็จแล้ว',
+        icon: 'success',
+        confirmButtonText: 'ตกลง',
+        confirmButtonColor: '#10b981',
+      })
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : 'เกิดข้อผิดพลาด'
       setFormError(errorMsg)
+
+      await Swal.fire({
+        title: 'ผิดพลาด',
+        text: errorMsg,
+        icon: 'error',
+        confirmButtonText: 'ตกลง',
+        confirmButtonColor: '#ef4444',
+      })
     } finally {
       setFormLoading(false)
     }

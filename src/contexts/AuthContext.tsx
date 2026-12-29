@@ -9,6 +9,8 @@ interface AuthContextType {
   signIn: (email: string, password: string) => Promise<void>
   signOut: () => Promise<void>
   refreshUser: () => Promise<void>
+  pauseAuthListener: () => void
+  resumeAuthListener: () => void
   isAuthenticated: boolean
   isAdmin: boolean
   isTechnician: boolean
@@ -20,6 +22,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<AuthUser | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [listenerPaused, setListenerPaused] = useState(false)
+  const unsubscribeRef = React.useRef<(() => void) | null>(null)
 
   // ตรวจสอบ user ตอน mount
   useEffect(() => {
@@ -40,14 +44,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // Subscribe to auth changes
     const { data } = authService.onAuthStateChange((updatedUser) => {
       console.log('Updated User:', updatedUser) // Debug log
+      // ⏸️ Skip update if listener is paused (during user creation)
+      if (listenerPaused) {
+        console.log('⏸️ Auth listener paused, skipping update')
+        return
+      }
       setUser(updatedUser)
       setError(null)
     })
 
-    return () => {
+    unsubscribeRef.current = () => {
       data?.subscription?.unsubscribe()
     }
-  }, [])
+
+    return () => {
+      unsubscribeRef.current?.()
+    }
+  }, [listenerPaused])
 
   const signIn = async (email: string, password: string) => {
     try {
@@ -84,6 +97,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }
 
+  const pauseAuthListener = () => {
+    console.log('⏸️ Pausing auth listener')
+    setListenerPaused(true)
+  }
+
+  const resumeAuthListener = () => {
+    console.log('▶️ Resuming auth listener')
+    setListenerPaused(false)
+  }
+
   const value: AuthContextType = {
     user,
     loading,
@@ -91,6 +114,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     signIn,
     signOut,
     refreshUser,
+    pauseAuthListener,
+    resumeAuthListener,
     isAuthenticated: !!user,
     isAdmin: user?.user_metadata?.role === 'admin',
     isTechnician: user?.user_metadata?.role === 'technician',

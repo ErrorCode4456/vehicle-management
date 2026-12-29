@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import Swal from 'sweetalert2'
 import * as XLSX from 'xlsx'
 import '../styles/Reports.css'
 
@@ -71,6 +72,90 @@ export const Reports: React.FC = () => {
       setSelectedReports(new Set())
     } else {
       setSelectedReports(new Set(submittedReports.map((_, i) => i)))
+    }
+  }
+
+  const handleDeleteReport = async (index: number) => {
+    const result = await Swal.fire({
+      title: 'ลบรายงาน',
+      text: 'ยืนยันการลบรายงานนี้?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'ลบ',
+      cancelButtonText: 'ยกเลิก',
+      confirmButtonColor: '#ef4444',
+    })
+
+    if (!result.isConfirmed) return
+
+    try {
+      const updatedReports = submittedReports.filter((_, i) => i !== index)
+      localStorage.setItem('submittedReports', JSON.stringify(updatedReports))
+      setSubmittedReports(updatedReports)
+      setSelectedReport(null)
+
+      await Swal.fire({
+        title: 'สำเร็จ',
+        text: 'ลบรายงานเสร็จแล้ว',
+        icon: 'success',
+        confirmButtonText: 'ตกลง',
+        confirmButtonColor: '#10b981',
+      })
+    } catch (err) {
+      await Swal.fire({
+        title: 'ผิดพลาด',
+        text: 'ไม่สามารถลบรายงาน',
+        icon: 'error',
+        confirmButtonText: 'ตกลง',
+        confirmButtonColor: '#ef4444',
+      })
+    }
+  }
+
+  const handleDeleteSelected = async () => {
+    if (selectedReports.size === 0) {
+      await Swal.fire({
+        title: 'ไม่มีรายงาน',
+        text: 'กรุณาเลือกรายงานที่ต้องการลบ',
+        icon: 'warning',
+        confirmButtonText: 'ตกลง',
+      })
+      return
+    }
+
+    const result = await Swal.fire({
+      title: 'ลบรายงาน',
+      text: `ยืนยันการลบ ${selectedReports.size} รายงาน?`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'ลบ',
+      cancelButtonText: 'ยกเลิก',
+      confirmButtonColor: '#ef4444',
+    })
+
+    if (!result.isConfirmed) return
+
+    try {
+      const updatedReports = submittedReports.filter((_, i) => !selectedReports.has(i))
+      localStorage.setItem('submittedReports', JSON.stringify(updatedReports))
+      setSubmittedReports(updatedReports)
+      setSelectedReports(new Set())
+
+      await Swal.fire({
+        title: 'สำเร็จ',
+        text: 'ลบรายงานเสร็จแล้ว',
+        icon: 'success',
+        confirmButtonText: 'ตกลง',
+        confirmButtonColor: '#10b981',
+      })
+    } catch (err) {
+      await Swal.fire({
+        title: 'ผิดพลาด',
+        text: 'ไม่สามารถลบรายงาน',
+        icon: 'error',
+        confirmButtonText: 'ตกลง',
+        confirmButtonColor: '#ef4444',
+      })
     }
   }
 
@@ -211,6 +296,13 @@ export const Reports: React.FC = () => {
             >
               Export PDF
             </button>
+            <button
+              className="btn-export btn-delete"
+              onClick={handleDeleteSelected}
+              disabled={selectedReports.size === 0}
+            >
+              ลบ
+            </button>
           </div>
         </div>
       )}
@@ -280,6 +372,12 @@ export const Reports: React.FC = () => {
                         >
                           ดูรายละเอียด
                         </button>
+                        <button
+                          className="btn-link btn-delete"
+                          onClick={() => handleDeleteReport(index)}
+                        >
+                          ลบ
+                        </button>
                       </td>
                     </tr>
                   ))}
@@ -327,6 +425,12 @@ export const Reports: React.FC = () => {
                       onClick={() => setSelectedReport(report)}
                     >
                       ดูรายละเอียด
+                    </button>
+                    <button
+                      className="btn-link btn-delete"
+                      onClick={() => handleDeleteReport(index)}
+                    >
+                      ลบ
                     </button>
                   </div>
                 </div>
@@ -411,6 +515,12 @@ export const Reports: React.FC = () => {
             </div>
 
             <div className="modal-footer">
+              <button 
+                onClick={() => handleDeleteReport(submittedReports.indexOf(selectedReport))} 
+                className="btn-danger"
+              >
+                ลบ
+              </button>
               <button onClick={() => setSelectedReport(null)} className="btn-secondary">
                 ปิด
               </button>
