@@ -4,6 +4,11 @@ import { User, AuthUser } from '../types'
 export const authService = {
   async createUserDirect(email: string, password: string, fullName: string, role: 'admin' | 'technician', phone?: string) {
     try {
+      // Get current admin session BEFORE signUp
+      const { data: currentSession } = await supabase.auth.getSession()
+      const adminToken = currentSession?.session?.access_token
+      const adminRefresh = currentSession?.session?.refresh_token
+
       // signUp 
       const { data, error } = await supabase.auth.signUp({
         email,
@@ -42,6 +47,15 @@ export const authService = {
       if (profileError) {
         console.error('Profile upsert error:', profileError)
         throw new Error(`Profile error: ${profileError.message}`)
+      }
+
+      // ✅ Restore admin session
+      if (adminToken && adminRefresh) {
+        const { error: setErr } = await supabase.auth.setSession({
+          access_token: adminToken,
+          refresh_token: adminRefresh,
+        })
+        if (setErr) console.warn('Could not restore admin session:', setErr)
       }
 
       return { success: true, userId: data.user.id, email }
