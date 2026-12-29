@@ -8,6 +8,7 @@ interface AuthContextType {
   error: string | null
   signIn: (email: string, password: string) => Promise<void>
   signOut: () => Promise<void>
+  refreshUser: () => Promise<void>
   isAuthenticated: boolean
   isAdmin: boolean
   isTechnician: boolean
@@ -73,12 +74,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }
 
+  const refreshUser = async () => {
+    try {
+      const currentUser = await authService.getCurrentUser()
+      console.log('Refreshed User:', currentUser) // Debug log
+      setUser(currentUser)
+    } catch (err) {
+      console.error('Error refreshing user:', err)
+    }
+  }
+
   const value: AuthContextType = {
     user,
     loading,
     error,
     signIn,
     signOut,
+    refreshUser,
     isAuthenticated: !!user,
     isAdmin: user?.user_metadata?.role === 'admin',
     isTechnician: user?.user_metadata?.role === 'technician',

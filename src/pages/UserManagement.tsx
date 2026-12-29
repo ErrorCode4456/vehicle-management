@@ -14,7 +14,7 @@ interface User {
 }
 
 export const UserManagement: React.FC = () => {
-  const { isAdmin } = useAuth()
+  const { isAdmin, refreshUser } = useAuth()
   const [users, setUsers] = useState<User[]>([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
@@ -139,6 +139,9 @@ export const UserManagement: React.FC = () => {
       
       // ✅ Wait ให้ session restore สำเร็จ
       await new Promise(resolve => setTimeout(resolve, 2000))
+      
+      // ✅ Force refresh admin user in context
+      await refreshUser()
       
       setFormData({
         email: '',
