@@ -2,46 +2,40 @@ import { supabase } from './supabase'
 import { User, AuthUser } from '../types'
 
 export const authService = {
-  // สร้าง user ด้วยการ insert ตรงใน auth.users
-  async createUserWithSQL(email: string, password: string, fullName: string, role: 'admin' | 'technician', phone?: string) {
+  // สร้าง user ด้วย signUp
+  async createUserDirect(email: string, password: string, fullName: string, role: 'admin' | 'technician', phone?: string) {
     try {
-      // สร้าง user ใน auth.users ผ่าน RPC
-      const { data, error: rpcError } = await supabase
-        .rpc('create_user_with_profile', {
-          p_email: email,
-          p_password: password,
-          p_full_name: fullName,
-          p_username: email.split('@')[0],
-          p_role: role,
-          p_phone: phone || null,
+      // ใช้ signUp แทน (จะสร้าง auth user)
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            full_name: fullName,
+          },
+        },
+      })
+
+      if (error) throw error
+      if (!data.user) throw new Error('User creation failed')
+
+      // สร้าง profile
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .insert({
+          id: data.user.id,
+          email,
+          full_name: fullName,
+          role,
+          phone: phone || null,
         })
 
-      if (rpcError) {
-        console.error('RPC error:', rpcError)
-        throw new Error(`RPC failed: ${rpcError.message}`)
-      }
+      if (profileError) throw profileError
 
-      if (!data?.success) {
-        console.error('RPC returned error:', data)
-        throw new Error(data?.message || 'Failed to create user')
-      }
-
-      // Verify profile was created
-      await new Promise(resolve => setTimeout(resolve, 500))
-      const { data: profileData, error: profileError } = await supabase
-        .from('profiles')
-        .select('id')
-        .eq('id', data.user_id)
-        .single()
-
-      if (profileError || !profileData) {
-        throw new Error('User created but profile missing')
-      }
-
-      return { success: true, userId: data.user_id, email }
+      return { success: true, userId: data.user.id, email }
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Unknown error'
-      console.error('createUserWithSQL error:', err)
+      console.error('createUserDirect error:', err)
       throw new Error(message)
     }
   },

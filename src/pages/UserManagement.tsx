@@ -121,8 +121,8 @@ export const UserManagement: React.FC = () => {
           throw new Error('กรุณากรอกข้อมูลให้ครบถ้วน')
         }
 
-        // Use authService with SQL
-        const result = await authService.createUserWithSQL(
+        // Use authService
+        const result = await authService.createUserDirect(
           formData.email,
           formData.password,
           formData.full_name,
