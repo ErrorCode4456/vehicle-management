@@ -2,61 +2,46 @@ import { supabase } from './supabase'
 import { User, AuthUser } from '../types'
 
 export const authService = {
-  // สร้าง user ด้วย service role (backend)
-  async createUserWithServiceRole(email: string, password: string, fullName: string, role: 'admin' | 'technician', phone?: string) {
+  // สร้าง user ด้วยการ insert ตรงใน auth.users
+  async createUserWithSQL(email: string, password: string, fullName: string, role: 'admin' | 'technician', phone?: string) {
     try {
-      const supabaseUrl = (import.meta as any).env.VITE_SUPABASE_URL
-      const adminKey = (import.meta as any).env.VITE_SUPABASE_ADMIN_KEY
-
-      if (!supabaseUrl || !adminKey) {
-        throw new Error('Supabase admin key not configured')
-      }
-
-      // สร้าง user ใหม่
-      const response = await fetch(
-        `${supabaseUrl}/auth/v1/admin/users`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${adminKey}`,
-          },
-          body: JSON.stringify({
-            email,
-            password,
-            user_metadata: {
-              full_name: fullName,
-            },
-            email_confirm: true,
-          }),
-        }
-      )
-
-      if (!response.ok) {
-        const error = await response.json()
-        throw new Error(error.message || `HTTP ${response.status}`)
-      }
-
-      const data = await response.json()
-      const userId = data.user.id
-
-      // สร้าง profile
-      const { error: profileError } = await supabase
-        .from('profiles')
-        .insert({
-          id: userId,
-          email,
-          full_name: fullName,
-          role,
-          phone: phone || null,
+      // สร้าง user ใน auth.users ผ่าน RPC
+      const { data, error: rpcError } = await supabase
+        .rpc('create_user_with_profile', {
+          p_email: email,
+          p_password: password,
+          p_full_name: fullName,
+          p_username: email.split('@')[0],
+          p_role: role,
+          p_phone: phone || null,
         })
 
-      if (profileError) throw profileError
+      if (rpcError) {
+        console.error('RPC error:', rpcError)
+        throw new Error(`RPC failed: ${rpcError.message}`)
+      }
 
-      return { success: true, userId, email }
+      if (!data?.success) {
+        console.error('RPC returned error:', data)
+        throw new Error(data?.message || 'Failed to create user')
+      }
+
+      // Verify profile was created
+      await new Promise(resolve => setTimeout(resolve, 500))
+      const { data: profileData, error: profileError } = await supabase
+        .from('profiles')
+        .select('id')
+        .eq('id', data.user_id)
+        .single()
+
+      if (profileError || !profileData) {
+        throw new Error('User created but profile missing')
+      }
+
+      return { success: true, userId: data.user_id, email }
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Unknown error'
-      console.error('createUserWithServiceRole error:', err)
+      console.error('createUserWithSQL error:', err)
       throw new Error(message)
     }
   },
