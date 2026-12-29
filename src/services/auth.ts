@@ -44,15 +44,19 @@ export const authService = {
         throw new Error(`Profile error: ${profileError.message}`)
       }
 
-      // ✅ Force refresh session - โหลด user admin กลับ
-      await supabase.auth.refreshSession()
-
       return { success: true, userId: data.user.id, email }
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Unknown error'
       console.error('createUserDirect error:', err)
       throw new Error(message)
     }
+  },
+
+  // Get current session
+  async getCurrentSession() {
+    const { data, error } = await supabase.auth.getSession()
+    if (error) return null
+    return data.session
   },
 
   // ลงชื่อเข้า

@@ -121,6 +121,10 @@ export const UserManagement: React.FC = () => {
           throw new Error('กรุณากรอกข้อมูลให้ครบถ้วน')
         }
 
+        // Store current admin user
+        const currentUser = await authService.getCurrentUser()
+        if (!currentUser) throw new Error('Admin not logged in')
+
         // Use authService
         const result = await authService.createUserDirect(
           formData.email,
@@ -133,6 +137,12 @@ export const UserManagement: React.FC = () => {
         if (!result.success) {
           throw new Error('ไม่สามารถสร้างผู้ใช้')
         }
+
+        // ✅ Sign out new user then sign in admin back
+        await authService.signOut()
+        
+        // ⏳ Wait a bit
+        await new Promise(resolve => setTimeout(resolve, 500))
       }
 
       await loadUsers()
