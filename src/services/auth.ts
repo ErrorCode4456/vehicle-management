@@ -55,7 +55,13 @@ export const authService = {
           access_token: adminToken,
           refresh_token: adminRefresh,
         })
-        if (setErr) console.warn('Could not restore admin session:', setErr)
+        if (setErr) {
+          console.error('Failed to restore admin session:', setErr)
+        } else {
+          console.log('✅ Admin session restored')
+        }
+      } else {
+        console.warn('No admin token to restore')
       }
 
       return { success: true, userId: data.user.id, email }
