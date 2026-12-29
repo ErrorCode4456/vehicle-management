@@ -2,16 +2,17 @@ import { supabase } from './supabase'
 import { User, AuthUser } from '../types'
 
 export const authService = {
-  // สร้าง user ด้วย signUp
   async createUserDirect(email: string, password: string, fullName: string, role: 'admin' | 'technician', phone?: string) {
     try {
-      // ใช้ signUp แทน (จะสร้าง auth user)
+      // signUp โดยไม่ auto confirm (ไม่ auto login)
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
+          emailRedirectTo: undefined,
           data: {
             full_name: fullName,
+            role: role,
           },
         },
       })
@@ -19,21 +20,27 @@ export const authService = {
       if (error) throw error
       if (!data.user) throw new Error('User creation failed')
 
+      // Wait เพื่อให้ user สร้างสำเร็จ
+      await new Promise(resolve => setTimeout(resolve, 1000))
+
       // สร้าง profile พร้อม role
-      const { error: profileError } = await supabase
+      const { data: insertResult, error: profileError } = await supabase
         .from('profiles')
         .insert({
           id: data.user.id,
-          email,
+          email: email.toLowerCase(),
           full_name: fullName,
           role: role,
           phone: phone || null,
         })
+        .select()
 
-      if (profileError) throw profileError
+      if (profileError) {
+        console.error('Profile insert error:', profileError)
+        throw new Error(`Profile error: ${profileError.message}`)
+      }
 
-      // ✅ ไม่ให้ auto login ตอนสร้าง user
-      // ให้ user ล็อกอิน เอง
+      console.log('Profile created:', insertResult)
 
       return { success: true, userId: data.user.id, email }
     } catch (err) {
