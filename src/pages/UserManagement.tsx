@@ -136,7 +136,15 @@ export const UserManagement: React.FC = () => {
       }
 
       await loadUsers()
+      setFormData({
+        email: '',
+        full_name: '',
+        password: '',
+        role: 'technician',
+        phone: '',
+      })
       handleCancel()
+      alert('✅ สร้างผู้ใช้สำเร็จ\nผู้ใช้สามารถล็อกอินได้ด้วย email และ password ที่กำหนด')
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : 'เกิดข้อผิดพลาด'
       setFormError(errorMsg)

@@ -19,21 +19,21 @@ export const authService = {
       if (error) throw error
       if (!data.user) throw new Error('User creation failed')
 
-      // สร้าง profile
+      // สร้าง profile พร้อม role
       const { error: profileError } = await supabase
         .from('profiles')
         .insert({
           id: data.user.id,
           email,
           full_name: fullName,
-          role,
+          role: role,
           phone: phone || null,
         })
 
       if (profileError) throw profileError
 
-      // Sign out ทันที (ไม่ให้ login อัตโนมัติ)
-      await supabase.auth.signOut()
+      // ✅ ไม่ให้ auto login ตอนสร้าง user
+      // ให้ user ล็อกอิน เอง
 
       return { success: true, userId: data.user.id, email }
     } catch (err) {
