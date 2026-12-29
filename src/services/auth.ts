@@ -44,6 +44,9 @@ export const authService = {
         throw new Error(`Profile error: ${profileError.message}`)
       }
 
+      // ✅ Force refresh session - โหลด user admin กลับ
+      await supabase.auth.refreshSession()
+
       return { success: true, userId: data.user.id, email }
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Unknown error'
