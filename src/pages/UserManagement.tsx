@@ -136,6 +136,10 @@ export const UserManagement: React.FC = () => {
       }
 
       await loadUsers()
+      
+      // ✅ Wait ให้ session restore สำเร็จ
+      await new Promise(resolve => setTimeout(resolve, 1500))
+      
       setFormData({
         email: '',
         full_name: '',
