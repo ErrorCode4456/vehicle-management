@@ -59,6 +59,8 @@ export const authService = {
           console.error('Failed to restore admin session:', setErr)
         } else {
           console.log('✅ Admin session restored')
+          // ⏳ Wait ให้ context update
+          await new Promise(resolve => setTimeout(resolve, 500))
         }
       } else {
         console.warn('No admin token to restore')
