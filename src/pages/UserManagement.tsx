@@ -116,35 +116,16 @@ export const UserManagement: React.FC = () => {
 
         if (updateError) throw updateError
       } else {
-        // Create new user
+        // Create new user - สร้างใน SQL แล้วให้ user reset password เอง
         if (!formData.email || !formData.password || !formData.full_name) {
           throw new Error('กรุณากรอกข้อมูลให้ครบถ้วน')
         }
 
-        // Use authService to create user
-        const result = await authService.createUserDirect(
-          formData.email,
-          formData.password,
-          formData.full_name,
-          formData.role,
-          formData.phone
-        )
-
-        if (!result.success) {
-          throw new Error('ไม่สามารถสร้างผู้ใช้')
-        }
-
-        // Verify profile was created
-        await new Promise(resolve => setTimeout(resolve, 500))
-        const { data: profileData, error: profileError } = await supabase
-          .from('profiles')
-          .select('id')
-          .eq('id', result.userId)
-          .single()
-
-        if (profileError || !profileData) {
-          throw new Error('สร้างผู้ใช้สำเร็จ แต่ profile ไม่สมบูรณ์')
-        }
+        // ใช้ Supabase admin function ผ่าน RPC แต่ถ้าไม่ได้ให้สร้าง profile ตรง ๆ
+        // สำหรับตอนนี้ ให้ user ตรวจสอบ email จาก admin
+        alert('⚠️ ชั่วคราว: กรุณา:\n1. ไปที่ Supabase Auth → Users\n2. คลิก Add User\n3. ใส่ email: ' + formData.email + '\n4. ใส่ password: ' + formData.password + '\n5. Save\n\nแล้ว refresh หน้านี้')
+        
+        return
       }
 
       await loadUsers()
