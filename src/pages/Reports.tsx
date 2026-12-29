@@ -1,41 +1,25 @@
 import React, { useEffect, useState } from 'react'
 import Swal from 'sweetalert2'
 import * as XLSX from 'xlsx'
+import { reportsService, SubmittedReport } from '../services/reports'
 import '../styles/Reports.css'
 
 // @ts-ignore
 import html2pdf from 'html2pdf.js'
 
-interface SubmittedReport {
-  maintenance_id: string
-  vehicle: string
-  plate_no: string
-  brand: string
-  model: string
-  description: string
-  status: string
-  cost: number
-  mileage: number
-  date_in: string
-  date_out: string
-  technician_name: string
-  organization_name: string
-  attachment_urls: string[]
-  created_at: string
-}
-
 export const Reports: React.FC = () => {
   const [submittedReports, setSubmittedReports] = useState<SubmittedReport[]>([])
   const [selectedReport, setSelectedReport] = useState<SubmittedReport | null>(null)
-  const [selectedReports, setSelectedReports] = useState<Set<number>>(new Set())
+  const [selectedReports, setSelectedReports] = useState<Set<string>>(new Set())
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    const loadReports = () => {
+    const loadReports = async () => {
       try {
-        // ดึงรายงานที่ส่งมา
-        const reports = JSON.parse(localStorage.getItem('submittedReports') || '[]')
-        setSubmittedReports(reports)
+        const result = await reportsService.getAllReports()
+        if (result.success) {
+          setSubmittedReports(result.data || [])
+        }
       } catch (err) {
         console.error('Error loading reports:', err)
       } finally {
@@ -48,8 +32,7 @@ export const Reports: React.FC = () => {
     // Listen to localStorage changes
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === 'reportsRefreshTrigger') {
-        const reports = JSON.parse(localStorage.getItem('submittedReports') || '[]')
-        setSubmittedReports(reports)
+        loadReports()
       }
     }
 
@@ -57,12 +40,12 @@ export const Reports: React.FC = () => {
     return () => window.removeEventListener('storage', handleStorageChange)
   }, [])
 
-  const handleSelectReport = (index: number) => {
+  const handleSelectReport = (id: string) => {
     const newSelected = new Set(selectedReports)
-    if (newSelected.has(index)) {
-      newSelected.delete(index)
+    if (newSelected.has(id)) {
+      newSelected.delete(id)
     } else {
-      newSelected.add(index)
+      newSelected.add(id)
     }
     setSelectedReports(newSelected)
   }
@@ -71,11 +54,11 @@ export const Reports: React.FC = () => {
     if (selectedReports.size === submittedReports.length) {
       setSelectedReports(new Set())
     } else {
-      setSelectedReports(new Set(submittedReports.map((_, i) => i)))
+      setSelectedReports(new Set(submittedReports.map((r) => r.id || '')))
     }
   }
 
-  const handleDeleteReport = async (index: number) => {
+  const handleDeleteReport = async (reportId: string) => {
     const result = await Swal.fire({
       title: 'ลบรายงาน',
       text: 'ยืนยันการลบรายงานนี้?',
@@ -89,9 +72,16 @@ export const Reports: React.FC = () => {
     if (!result.isConfirmed) return
 
     try {
-      const updatedReports = submittedReports.filter((_, i) => i !== index)
-      localStorage.setItem('submittedReports', JSON.stringify(updatedReports))
-      setSubmittedReports(updatedReports)
+      const deleteResult = await reportsService.deleteReport(reportId)
+      if (!deleteResult.success) {
+        throw new Error(deleteResult.error || 'ไม่สามารถลบรายงาน')
+      }
+
+      // Reload reports
+      const loadResult = await reportsService.getAllReports()
+      if (loadResult.success) {
+        setSubmittedReports(loadResult.data || [])
+      }
       setSelectedReport(null)
 
       await Swal.fire({
@@ -104,7 +94,7 @@ export const Reports: React.FC = () => {
     } catch (err) {
       await Swal.fire({
         title: 'ผิดพลาด',
-        text: 'ไม่สามารถลบรายงาน',
+        text: err instanceof Error ? err.message : 'ไม่สามารถลบรายงาน',
         icon: 'error',
         confirmButtonText: 'ตกลง',
         confirmButtonColor: '#ef4444',
@@ -136,9 +126,16 @@ export const Reports: React.FC = () => {
     if (!result.isConfirmed) return
 
     try {
-      const updatedReports = submittedReports.filter((_, i) => !selectedReports.has(i))
-      localStorage.setItem('submittedReports', JSON.stringify(updatedReports))
-      setSubmittedReports(updatedReports)
+      const deleteResult = await reportsService.deleteMultipleReports(Array.from(selectedReports))
+      if (!deleteResult.success) {
+        throw new Error(deleteResult.error || 'ไม่สามารถลบรายงาน')
+      }
+
+      // Reload reports
+      const loadResult = await reportsService.getAllReports()
+      if (loadResult.success) {
+        setSubmittedReports(loadResult.data || [])
+      }
       setSelectedReports(new Set())
 
       await Swal.fire({
@@ -151,7 +148,7 @@ export const Reports: React.FC = () => {
     } catch (err) {
       await Swal.fire({
         title: 'ผิดพลาด',
-        text: 'ไม่สามารถลบรายงาน',
+        text: err instanceof Error ? err.message : 'ไม่สามารถลบรายงาน',
         icon: 'error',
         confirmButtonText: 'ตกลง',
         confirmButtonColor: '#ef4444',
@@ -165,7 +162,7 @@ export const Reports: React.FC = () => {
       return
     }
 
-    const selectedData = Array.from(selectedReports).map(idx => submittedReports[idx])
+    const selectedData = submittedReports.filter(r => selectedReports.has(r.id || ''))
 
     const wsData = [
       ['ชื่อรถ', 'ทะเบียนรถ', 'หน่วยงาน', 'วันที่เข้า', 'วันที่ออก', 'ช่างซ่อม', 'รายละเอียด', 'ค่าใช้จ่าย', 'ระยะทาง'],
@@ -206,7 +203,7 @@ export const Reports: React.FC = () => {
       return
     }
 
-    const selectedData = Array.from(selectedReports).map(idx => submittedReports[idx])
+    const selectedData = submittedReports.filter(r => selectedReports.has(r.id || ''))
 
     const element = document.createElement('div')
     element.innerHTML = `
@@ -345,13 +342,13 @@ export const Reports: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {submittedReports.map((report, index) => (
-                    <tr key={index} className={selectedReports.has(index) ? 'selected' : ''}>
+                  {submittedReports.map((report) => (
+                    <tr key={report.id} className={selectedReports.has(report.id || '') ? 'selected' : ''}>
                       <td className="checkbox-col">
                         <input
                           type="checkbox"
-                          checked={selectedReports.has(index)}
-                          onChange={() => handleSelectReport(index)}
+                          checked={selectedReports.has(report.id || '')}
+                          onChange={() => handleSelectReport(report.id || '')}
                         />
                       </td>
                       <td className="vehicle-name">
@@ -374,7 +371,7 @@ export const Reports: React.FC = () => {
                         </button>
                         <button
                           className="btn-link btn-delete"
-                          onClick={() => handleDeleteReport(index)}
+                          onClick={() => handleDeleteReport(report.id || '')}
                         >
                           ลบ
                         </button>
@@ -387,8 +384,8 @@ export const Reports: React.FC = () => {
 
             {/* Mobile Card View */}
             <div className="reports-cards mobile-view">
-              {submittedReports.map((report, index) => (
-                <div key={index} className="report-card">
+              {submittedReports.map((report) => (
+                <div key={report.id} className="report-card">
                   <div className="card-header">
                     <div>
                       <h3>{report.brand} {report.model}</h3>
@@ -396,8 +393,8 @@ export const Reports: React.FC = () => {
                     </div>
                     <input
                       type="checkbox"
-                      checked={selectedReports.has(index)}
-                      onChange={() => handleSelectReport(index)}
+                      checked={selectedReports.has(report.id || '')}
+                      onChange={() => handleSelectReport(report.id || '')}
                       className="card-checkbox"
                     />
                   </div>
@@ -428,7 +425,7 @@ export const Reports: React.FC = () => {
                     </button>
                     <button
                       className="btn-link btn-delete"
-                      onClick={() => handleDeleteReport(index)}
+                      onClick={() => handleDeleteReport(report.id || '')}
                     >
                       ลบ
                     </button>
@@ -516,7 +513,7 @@ export const Reports: React.FC = () => {
 
             <div className="modal-footer">
               <button 
-                onClick={() => handleDeleteReport(submittedReports.indexOf(selectedReport))} 
+                onClick={() => handleDeleteReport(selectedReport.id || '')} 
                 className="btn-danger"
               >
                 ลบ

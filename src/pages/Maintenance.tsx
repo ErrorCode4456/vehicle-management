@@ -4,6 +4,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { maintenanceService } from '../services/maintenance'
 import { vehicleService } from '../services/vehicle'
 import { storageService } from '../services/storage'
+import { reportsService } from '../services/reports'
 import { MaintenanceLog, Vehicle } from '../types'
 import '../styles/Maintenance.css'
 
@@ -381,7 +382,7 @@ export const Maintenance: React.FC = () => {
     }
 
     try {
-      // เก็บข้อมูลรายงานใน localStorage
+      // เก็บข้อมูลรายงาน
       const reportData = {
         maintenance_id: log.id,
         vehicle: getVehicleName(log.vehicle_id, log),
@@ -397,25 +398,13 @@ export const Maintenance: React.FC = () => {
         technician_name: (log as any).technician_name || '',
         organization_name: (log as any).organization_name || '',
         attachment_urls: (log as any).attachment_urls || (log as any).attachment_url ? [(log as any).attachment_url] : [],
-        created_at: log.created_at,
       }
 
-      // บันทึกใน localStorage
-      const reports = JSON.parse(localStorage.getItem('submittedReports') || '[]')
-      reports.push(reportData)
-      localStorage.setItem('submittedReports', JSON.stringify(reports))
-
-      // ✅ ส่ง notification ให้ admin
-      const adminNotifications = JSON.parse(localStorage.getItem('adminNotifications') || '[]')
-      adminNotifications.push({
-        id: Date.now(),
-        type: 'new_report',
-        message: `มีรายงานใหม่จาก ${(log as any).technician_name || 'ช่าง'}: ${log.plate_no}`,
-        reportData: reportData,
-        timestamp: new Date().toISOString(),
-        read: false,
-      })
-      localStorage.setItem('adminNotifications', JSON.stringify(adminNotifications))
+      // ✅ ส่งไป Supabase แทน localStorage
+      const submitResult = await reportsService.submitReport(reportData)
+      if (!submitResult.success) {
+        throw new Error(submitResult.error || 'ไม่สามารถส่งรายงาน')
+      }
 
       // ตั้ง flag เพื่อให้ Reports page รีเฟรช
       localStorage.setItem('reportsRefreshTrigger', Date.now().toString())
@@ -423,12 +412,25 @@ export const Maintenance: React.FC = () => {
       localStorage.setItem('adminNotificationTrigger', Date.now().toString())
 
       setShowDetail(false)
-      alert('ส่งรายงานเสร็จสิ้น')
+      await Swal.fire({
+        title: 'สำเร็จ',
+        text: 'ส่งรายงานเสร็จสิ้น',
+        icon: 'success',
+        confirmButtonText: 'ตกลง',
+        confirmButtonColor: '#10b981',
+      })
       
       // เปลี่ยนไปหน้า Reports ของ technician
       window.location.href = '/technician/reports'
     } catch (err) {
-      alert('Error: ' + (err instanceof Error ? err.message : 'Unknown'))
+      const errorMsg = err instanceof Error ? err.message : 'Error'
+      await Swal.fire({
+        title: 'ผิดพลาด',
+        text: errorMsg,
+        icon: 'error',
+        confirmButtonText: 'ตกลง',
+        confirmButtonColor: '#ef4444',
+      })
     }
   }
 
