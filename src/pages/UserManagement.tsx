@@ -133,10 +133,6 @@ export const UserManagement: React.FC = () => {
         if (!result.success) {
           throw new Error('ไม่สามารถสร้างผู้ใช้')
         }
-
-        // Logout admin เพื่อให้ load user ถูก
-        await authService.signOut()
-        window.location.href = '/login'
       }
 
       await loadUsers()
@@ -148,7 +144,7 @@ export const UserManagement: React.FC = () => {
         phone: '',
       })
       handleCancel()
-      alert('✅ สร้างผู้ใช้สำเร็จ\nผู้ใช้สามารถล็อกอินได้ด้วย email และ password ที่กำหนด')
+      alert('✅ สร้างผู้ใช้สำเร็จ')
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : 'เกิดข้อผิดพลาด'
       setFormError(errorMsg)

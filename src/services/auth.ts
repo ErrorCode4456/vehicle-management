@@ -4,7 +4,7 @@ import { User, AuthUser } from '../types'
 export const authService = {
   async createUserDirect(email: string, password: string, fullName: string, role: 'admin' | 'technician', phone?: string) {
     try {
-      // signUp โดยไม่ auto confirm
+      // signUp 
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
@@ -23,7 +23,7 @@ export const authService = {
       // Wait เพื่อให้ user สร้างสำเร็จ
       await new Promise(resolve => setTimeout(resolve, 1000))
 
-      // สร้าง profile พร้อม role (หรือ update ถ้ามีอยู่แล้ว)
+      // สร้าง profile พร้อม role
       const { error: profileError } = await supabase
         .from('profiles')
         .upsert({
@@ -38,6 +38,9 @@ export const authService = {
         console.error('Profile upsert error:', profileError)
         throw new Error(`Profile error: ${profileError.message}`)
       }
+
+      // ✅ Sign out ทันทีเพื่อไม่ให้ auto-login user ใหม่
+      await supabase.auth.signOut({ scope: 'local' })
 
       return { success: true, userId: data.user.id, email }
     } catch (err) {
